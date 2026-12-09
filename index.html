@@ -3,97 +3,247 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ลงทะเบียนรับแจ้งเตือนนัด</title>
+<title>แผนกจักษุ | ลงทะเบียนรับแจ้งเตือนนัด</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <style>
-:root{--ink:#12303a;--teal:#0b5c6b;--mist:#eef4f5;--line:#c9d9dc;--err:#b3261e}
+:root{--cream:#fbf6e9;--card:#fffdf7;--green:#2f5d3a;--sage:#e3ecd6;--gold:#c9a24b;--goldsoft:#f3e6bd;--ink:#26382b;--line:#e4d9b8;--err:#b3261e}
 *{box-sizing:border-box}
-body{margin:0;font:18px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;color:var(--ink);background:#fff;padding:24px 20px calc(32px + env(safe-area-inset-bottom))}
-main{max-width:480px;margin:0 auto}
-h1{font-size:26px;line-height:1.3;margin:0 0 8px}
-p{margin:0 0 16px}
-.sample{background:var(--mist);border-left:4px solid var(--teal);padding:12px 16px;margin:0 0 24px;font-size:16px}
-.sample b{display:block;font-size:18px}
-label{display:block;font-weight:600;margin:0 0 4px}
-.hint{font-weight:400;font-size:15px;color:#4d6870}
-input[type=text],input[type=tel]{width:100%;height:54px;font:inherit;padding:0 14px;border:2px solid var(--line);border-radius:8px;margin:0 0 18px;color:var(--ink)}
-input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-details{border:2px solid var(--line);border-radius:8px;padding:12px 16px;margin:6px 0 14px;font-size:16px}
-summary{font-weight:600;cursor:pointer}
-details ul{padding-left:20px;margin:10px 0 0}
-details li{margin:0 0 8px}
-.consent{display:flex;gap:12px;align-items:flex-start;margin:0 0 20px}
-.consent input{width:26px;height:26px;flex:none;margin-top:3px;accent-color:var(--teal)}
-.consent label{font-weight:400;font-size:16px}
-button{width:100%;height:56px;font:600 19px inherit;font-family:inherit;border:0;border-radius:8px;background:var(--teal);color:#fff}
-button:disabled{background:#9db8bd}
-#msg{color:var(--err);margin:12px 0 0;min-height:1.6em}
-#done{display:none}
+html{font-size:calc(16px*var(--z,1))}
+body{margin:0;font:1.0625rem/1.6 "Prompt",system-ui,sans-serif;color:var(--ink);background:var(--cream);padding:0 0 calc(32px + env(safe-area-inset-bottom))}
+.top{background:var(--green);color:#fff;padding:calc(14px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 52px max(16px,env(safe-area-inset-left));border-radius:0 0 28px 28px}
+.top-in{max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;flex:none;border-radius:12px;background:var(--gold);display:grid;place-items:center}
+.logo svg{width:24px;height:24px;stroke:#fff}
+.top-in>div:nth-child(2){min-width:0}
+.zoom{margin-left:auto;display:flex;gap:6px;flex:none}
+.zoom button{min-width:44px;height:44px;border:2px solid var(--gold);border-radius:12px;background:rgba(255,255,255,.08);color:#fff;font:600 16px "Prompt",sans-serif;line-height:1;padding:0 8px}
+.zoom button:disabled{opacity:.35}
+.top h1{margin:0;font-size:clamp(1.125rem,5vw,1.375rem);line-height:1.25;font-weight:600}
+.top p{margin:0;color:#e8e2c8;font-size:clamp(0.8125rem,3.6vw,0.9375rem);line-height:1.3}
+main{max-width:520px;margin:-32px auto 0;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 18px;margin:0 0 16px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+label.t{display:block;font-weight:500;margin:0 0 6px}
+.hint{font-weight:400;font-size:0.875rem;color:#6b7a5e}
+.field{position:relative;margin:0 0 16px}
+.field>.i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--gold)}
+.field input{width:100%;min-height:3.4rem;font:inherit;padding:0 3.75rem 0 46px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+.field input.nb{padding-right:14px}
+.act{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;border-radius:11px;background:var(--sage);color:var(--green);display:grid;place-items:center;padding:0}
+.act.on{background:var(--gold);color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(201,162,75,.3)}}
+@media (prefers-reduced-motion:reduce){.act.on{animation:none}}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pdpa{background:var(--sage);border-radius:16px;padding:14px;margin:0 0 14px}
+.pdpa h2{margin:0;font-size:1.0625rem;font-weight:500;display:flex;gap:10px;align-items:center;color:var(--green)}
+.pdpa ul{padding-left:1.25rem;margin:12px 0 0;font-size:.9375rem}
+.pdpa li{margin:0 0 .5rem}
+.speak{width:100%;min-height:3rem;margin:12px 0 0;border:2px solid var(--green);border-radius:14px;background:#fff;color:var(--green);font:500 1.0625rem "Prompt",sans-serif;display:flex;gap:10px;align-items:center;justify-content:center}
+.speak.on{background:var(--green);color:#fff}
+#speakMsg{color:var(--err);font-size:.875rem;margin:8px 0 0;min-height:1.2em}
+.consent{display:flex;gap:12px;align-items:flex-start;margin:0 0 18px}
+.consent input{width:1.6rem;height:1.6rem;flex:none;margin-top:3px;accent-color:var(--green)}
+.consent label{font-size:0.9375rem}
+.go{width:100%;min-height:3.5rem;font:600 1.125rem "Prompt",sans-serif;border:0;border-radius:16px;background:var(--green);color:#fff;border-bottom:4px solid var(--gold)}
+.go:disabled{background:#a9b9a8;border-bottom-color:#d6d0b5}
+#msg{color:var(--err);margin:12px 0 0;min-height:1.6em;font-size:0.9375rem}
+.hidden{display:none!important}
+#done{text-align:center}
+#done .badge{width:64px;height:64px;margin:0 auto 10px;border-radius:50%;background:var(--green);display:grid;place-items:center}
+#done .badge svg{width:36px;height:36px;stroke:#fff}
+#doneNote{font-size:0.9375rem;color:#6b7a5e}
+#scan{position:fixed;inset:0;height:100dvh;background:rgba(20,40,25,.92);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;color:#fff;text-align:center}
+#scan video{width:100%;max-width:420px;max-height:55vh;aspect-ratio:4/3;object-fit:cover;border-radius:20px;border:3px solid var(--gold);background:#000}
+#scan button{height:48px;padding:0 28px;border:0;border-radius:14px;background:var(--cream);color:var(--green);font:500 1.0625rem "Prompt",sans-serif}
+@media (max-width:360px){body{font-size:1rem}.card{padding:16px 14px}.hint{display:block}}
+@media (min-width:700px){main{margin-top:-28px}.card{padding:26px}}
+@media (orientation:landscape) and (max-height:480px){.top{padding-bottom:40px}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 13s3.5-6.5 10-6.5S22 13 22 13s-3.5 6.5-10 6.5S2 13 2 13z"/><circle cx="12" cy="13" r="3"/><path d="M6 5.5 4.8 3.6M12 4V2M18 5.5l1.2-1.9"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-6.5 8-6.5s8 2.3 8 6.5"/></symbol>
+<symbol id="id" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3.5"/><circle cx="9" cy="11" r="2"/><path d="M14 10h4M14 14h3M6 16c.8-1.5 4.2-1.5 6 0"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+<symbol id="bar" viewBox="0 0 24 24"><path d="M2 7V4h3M22 7V4h-3M2 17v3h3M22 17v3h-3M7 8v8M10.5 8v8M14 8v8M17 8v8"/></symbol>
+<symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></symbol>
+<symbol id="spk" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+<symbol id="stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="3"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="top-in">
+    <div class="logo"><svg class="i"><use href="#eye"/></svg></div>
+    <div><h1>แผนกจักษุ</h1><p>ลงทะเบียนสำหรับผู้ป่วยฉีดยาเข้าวุ้นตา</p></div>
+    <div class="zoom" role="group" aria-label="ขนาดตัวอักษร"><button type="button" id="zm" aria-label="ลดขนาดตัวอักษร"><span style="font-size:14px">ก</span>−</button><button type="button" id="zp" aria-label="เพิ่มขนาดตัวอักษร"><span style="font-size:22px">ก</span>+</button></div>
+  </div>
+</header>
+
 <main>
 <section id="formView">
-  <h1>ลงทะเบียนรับแจ้งเตือนนัดฉีดยาตา</h1>
-  <p>กรอกครั้งเดียว ระบบจะส่งข้อความเตือนทางไลน์ก่อนวันนัด 1 วัน</p>
-  <div class="sample"><b>พรุ่งนี้มีนัดค่ะ</b>ตัวอย่างข้อความที่จะได้รับ: วันที่นัด เวลา และสถานที่ ไม่มีชื่อโรคหรือชื่อยาในข้อความ</div>
 
-  <form id="f" novalidate>
-    <label for="name">ชื่อ-สกุล</label>
-    <input id="name" type="text" autocomplete="name" required>
-    <label for="hn">เลขประจำตัวผู้ป่วย (HN) <span class="hint">ดูได้จากบัตรผู้ป่วย</span></label>
-    <input id="hn" type="text" inputmode="text" autocomplete="off" required>
-    <label for="tel">เบอร์โทร <span class="hint">ไม่บังคับ</span></label>
-    <input id="tel" type="tel" autocomplete="tel">
+  <form id="f" class="card" novalidate>
+    <label class="t" for="name">ชื่อ-สกุล <span class="hint">พิมพ์ หรือกดไมค์เพื่อพูด</span></label>
+    <div class="field"><svg class="i"><use href="#user"/></svg>
+      <input id="name" type="text" autocomplete="name" required>
+      <button type="button" class="act" id="mic" aria-label="พิมพ์ด้วยเสียง"><svg class="i"><use href="#mic"/></svg></button></div>
 
-    <details>
-      <summary>อ่านหนังสือแจ้งการประมวลผลข้อมูลส่วนบุคคล (PDPA)</summary>
-      <ul>
-        <li><b>ผู้ควบคุมข้อมูล:</b> [ชื่อหน่วยงาน/โรงพยาบาล] [ที่อยู่]</li>
-        <li><b>ข้อมูลที่เก็บ:</b> ชื่อ-สกุล, เลขประจำตัวผู้ป่วย (HN), เบอร์โทร (ถ้ากรอก), รหัสผู้ใช้ LINE (LINE User ID) และวัน-เวลาที่ให้ความยินยอม</li>
-        <li><b>วัตถุประสงค์:</b> ส่งข้อความแจ้งเตือนนัดฉีดยาตาล่วงหน้า และให้เจ้าหน้าที่คลินิกตาที่ได้รับมอบหมายตรวจสอบ/ติดตามการมาตามนัด</li>
+    <label class="t" for="hn">เลข HN <span class="hint">พิมพ์ หรือสแกนบาร์โค้ดบนบัตร</span></label>
+    <div class="field"><svg class="i"><use href="#id"/></svg>
+      <input id="hn" type="text" autocomplete="off" autocapitalize="characters" required>
+      <button type="button" class="act" id="scanBtn" aria-label="สแกนบาร์โค้ด HN"><svg class="i"><use href="#bar"/></svg></button></div>
+
+    <label class="t" for="tel">เบอร์โทร <span class="hint">ไม่บังคับ</span></label>
+    <div class="field"><svg class="i"><use href="#phone"/></svg>
+      <input id="tel" class="nb" type="tel" autocomplete="tel"></div>
+
+    <section class="pdpa" aria-labelledby="pdpaT">
+      <h2 id="pdpaT"><svg class="i"><use href="#shield"/></svg>หนังสือแจ้งการประมวลผลข้อมูล (PDPA)</h2>
+      <button type="button" class="speak" id="speak" aria-pressed="false"><svg class="i"><use href="#spk"/></svg><span>ฟังเสียงอ่าน</span></button>
+      <p id="speakMsg" role="status"></p>
+      <ul id="pdpaText">
+        <li><b>ผู้ควบคุมข้อมูล:</b> สถาบันบำราศนราดูร (แผนกจักษุ) 38 ซอยติวานนท์ 14 ถนนติวานนท์ ตำบลตลาดขวัญ อำเภอเมืองนนทบุรี จังหวัดนนทบุรี 11000</li>
+        <li><b>ข้อมูลที่เก็บ:</b> ชื่อ-สกุล, เลขประจำตัวผู้ป่วย (HN), เบอร์โทร (ถ้ากรอก), รหัสผู้ใช้ LINE (LINE User ID), ชื่อที่แสดงใน LINE, รูปโปรไฟล์ LINE และวัน-เวลาที่ให้ความยินยอม</li>
+        <li><b>วัตถุประสงค์:</b> ส่งข้อความแจ้งเตือนนัดฉีดยาตาล่วงหน้า และให้เจ้าหน้าที่แผนกจักษุที่ได้รับมอบหมายตรวจสอบ/ติดตามการมาตามนัด โดยใช้ชื่อและรูปโปรไฟล์ LINE ช่วยให้เจ้าหน้าที่ระบุตัวผู้ป่วยในแชตได้ถูกต้อง</li>
         <li><b>ข้อมูลอ่อนไหว:</b> HN ที่เชื่อมโยงกับการรักษาถือเป็นข้อมูลสุขภาพ เราจึงขอความยินยอมโดยชัดแจ้งจากท่านก่อนเก็บและใช้ข้อมูล</li>
-        <li><b>ผู้ที่เข้าถึงข้อมูล:</b> เจ้าหน้าที่คลินิกตาที่ได้รับมอบหมายเท่านั้น และผู้ให้บริการ LINE กับ Google ในฐานะผู้ประมวลผลข้อมูล ซึ่งอาจจัดเก็บข้อมูลในต่างประเทศ</li>
+        <li><b>ผู้ที่เข้าถึงข้อมูล:</b> เจ้าหน้าที่แผนกจักษุที่ได้รับมอบหมายเท่านั้น และผู้ให้บริการ LINE กับ Google ในฐานะผู้ประมวลผลข้อมูล ซึ่งอาจจัดเก็บข้อมูลในต่างประเทศ</li>
         <li><b>ระยะเวลาเก็บ:</b> จนสิ้นสุดการติดตามการรักษา หรือจนกว่าท่านจะถอนความยินยอม แล้วแต่กรณีใดถึงก่อน [ระบุระยะเวลา]</li>
         <li><b>สิทธิของท่าน:</b> ขอเข้าถึงหรือขอสำเนา แก้ไข ลบ ระงับการใช้ข้อมูล คัดค้าน และถอนความยินยอมได้ทุกเมื่อ โดยแจ้งเจ้าหน้าที่หรือติดต่อตามช่องทางด้านล่าง การถอนความยินยอมไม่กระทบสิทธิการรักษาของท่าน</li>
         <li><b>หากไม่ให้ความยินยอม:</b> ท่านยังรับการรักษาได้ตามปกติ เพียงแต่จะไม่ได้รับการแจ้งเตือนทางไลน์</li>
         <li><b>ติดต่อ/ร้องเรียน:</b> เจ้าหน้าที่คุ้มครองข้อมูลส่วนบุคคล [ชื่อ] โทร [เบอร์] หรือร้องเรียนต่อสำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.)</li>
       </ul>
-    </details>
+    </section>
 
     <div class="consent">
       <input id="consent" type="checkbox">
-      <label for="consent">ข้าพเจ้าได้อ่านหนังสือแจ้งข้างต้นแล้ว และยินยอมให้เก็บ ใช้ ข้อมูลของข้าพเจ้าเพื่อการแจ้งเตือนและติดตามนัด</label>
+      <label for="consent">ข้าพเจ้าได้อ่านหนังสือแจ้งข้างต้นแล้ว และยินยอมให้เก็บ ใช้ข้อมูลของข้าพเจ้าเพื่อการแจ้งเตือนและติดตามนัด</label>
     </div>
-    <button id="go" type="submit" disabled>ลงทะเบียน</button>
+    <button id="go" class="go" type="submit" disabled>ลงทะเบียน</button>
     <p id="msg" role="alert"></p>
   </form>
 </section>
 
-<section id="done">
-  <h1>ลงทะเบียนเรียบร้อยแล้ว</h1>
-  <p>ท่านจะได้รับข้อความเตือนทางไลน์ในวันก่อนนัด หากต้องการยกเลิกหรือแก้ไขข้อมูล กรุณาแจ้งเจ้าหน้าที่คลินิกตา</p>
-  <button type="button" id="close">ปิดหน้านี้</button>
+<section id="done" class="card hidden">
+  <div class="badge"><svg class="i"><use href="#check"/></svg></div>
+  <h2 style="margin:0 0 6px">ลงทะเบียนเรียบร้อยแล้ว</h2>
+  <p>ท่านจะได้รับข้อความเตือนทางไลน์ในวันก่อนนัด หากต้องการแก้ไขหรือยกเลิก กรุณาแจ้งเจ้าหน้าที่แผนกจักษุ</p>
+  <p id="doneNote"></p>
+  <button type="button" class="go" id="close">ปิดหน้านี้</button>
 </section>
 </main>
 
+<div id="scan" class="hidden" role="dialog" aria-label="สแกนบาร์โค้ด">
+  <video id="cam" playsinline muted></video>
+  <p>เล็งบาร์โค้ด HN บนบัตรผู้ป่วยให้อยู่ในกรอบ</p>
+  <button type="button" id="scanClose">ยกเลิก</button>
+</div>
+
 <script>
-const LIFF_ID = 'ใส่ LIFF ID';
-const API_URL = 'ใส่ URL ของ Apps Script Web App (ลงท้าย /exec)';
+const LIFF_ID = '2013093404-jdOLgOq8';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzJyjluEdD6xdL1Z8RFj6m31FkahMdiPPu-_gcjExSUOr2bo3u18EMTYV1aLsiHm4_eGg/exec';
 
 const $ = id => document.getElementById(id);
 const msg = t => { $('msg').textContent = t || ''; };
 
 liff.init({ liffId: LIFF_ID })
   .then(() => { if (!liff.isLoggedIn()) liff.login(); })
-  .catch(() => msg('เปิดหน้านี้จากแอป LINE เท่านั้น'));
+  .catch(() => msg('กรุณาเปิดหน้านี้จากแอป LINE'));
 
 $('consent').addEventListener('change', e => { $('go').disabled = !e.target.checked; });
 $('close').addEventListener('click', () => liff.closeWindow());
 
+/* ---- สแกนบาร์โค้ด HN ---- */
+let reader = null;
+function closeScan() {
+  try { reader && reader.reset(); } catch (_) {}
+  reader = null;
+  $('scan').classList.add('hidden');
+}
+$('scanBtn').addEventListener('click', async () => {
+  msg('');
+  $('scan').classList.remove('hidden');
+  try {
+    reader = new ZXing.BrowserMultiFormatReader();
+    await reader.decodeFromConstraints({ video: { facingMode: 'environment' } }, 'cam', res => {
+      if (res) { $('hn').value = res.getText().replace(/\s+/g, ''); closeScan(); }
+    });
+  } catch (e) {
+    closeScan();
+    msg('เปิดกล้องไม่ได้ กรุณาอนุญาตการใช้กล้อง หรือพิมพ์ HN เอง');
+  }
+});
+$('scanClose').addEventListener('click', closeScan);
+
+/* ---- พิมพ์ชื่อด้วยเสียง ---- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+$('mic').addEventListener('click', () => {
+  if (!SR) return msg('เครื่องนี้ยังไม่รองรับพูดในหน้านี้ ลองใช้ไมค์บนคีย์บอร์ดแทน');
+  msg('');
+  const r = new SR();
+  r.lang = 'th-TH';
+  r.interimResults = false;
+  $('mic').classList.add('on');
+  r.onresult = e => { $('name').value = e.results[0][0].transcript.trim(); msg('กรุณาตรวจชื่อ-สกุลอีกครั้ง'); };
+  r.onerror = () => msg('ฟังเสียงไม่สำเร็จ ลองใหม่หรือพิมพ์เอง');
+  r.onend = () => $('mic').classList.remove('on');
+  r.start();
+});
+
+/* ---- ขนาดตัวอักษร ---- */
+const ZS = [1, 1.2, 1.4, 1.65];
+let zi = 0;
+try { zi = Math.min(ZS.length - 1, Math.max(0, +localStorage.getItem('zi') || 0)); } catch (_) {}
+function applyZ() {
+  document.documentElement.style.setProperty('--z', ZS[zi]);
+  $('zm').disabled = zi === 0;
+  $('zp').disabled = zi === ZS.length - 1;
+  try { localStorage.setItem('zi', zi); } catch (_) {}
+}
+$('zm').addEventListener('click', () => { zi--; applyZ(); });
+$('zp').addEventListener('click', () => { zi++; applyZ(); });
+applyZ();
+
+/* ---- เสียงอ่าน PDPA ---- */
+const synth = window.speechSynthesis;
+const speakMsg = t => { $('speakMsg').textContent = t || ''; };
+function setSpeak(on) {
+  $('speak').classList.toggle('on', on);
+  $('speak').setAttribute('aria-pressed', on);
+  $('speak').querySelector('span').textContent = on ? 'หยุดอ่าน' : 'ฟังเสียงอ่าน';
+  $('speak').querySelector('use').setAttribute('href', on ? '#stop' : '#spk');
+}
+function stopSpeak() { try { synth && synth.cancel(); } catch (_) {} setSpeak(false); }
+$('speak').addEventListener('click', () => {
+  speakMsg('');
+  if (!synth || !window.SpeechSynthesisUtterance) return speakMsg('เครื่องนี้ยังไม่รองรับเสียงอ่าน ขอให้เจ้าหน้าที่อ่านให้ได้ค่ะ');
+  if ($('speak').classList.contains('on')) return stopSpeak();
+  const voices = synth.getVoices();
+  const th = voices.find(v => /^th/i.test(v.lang));
+  if (voices.length && !th) return speakMsg('เครื่องนี้ไม่มีเสียงอ่านภาษาไทย ขอให้เจ้าหน้าที่อ่านให้ได้ค่ะ');
+  const parts = ['หนังสือแจ้งการประมวลผลข้อมูลส่วนบุคคล']
+    .concat([...document.querySelectorAll('#pdpaText li')].map(li => li.innerText));
+  synth.cancel();
+  setSpeak(true);
+  parts.forEach((t, k) => {
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = 'th-TH'; u.rate = 0.9;
+    if (th) u.voice = th;
+    u.onerror = () => setSpeak(false);
+    if (k === parts.length - 1) u.onend = () => setSpeak(false);
+    synth.speak(u);
+  });
+});
+window.addEventListener('pagehide', stopSpeak);
+
+/* ---- ส่งข้อมูล ---- */
 $('f').addEventListener('submit', async e => {
   e.preventDefault();
   msg('');
@@ -102,16 +252,22 @@ $('f').addEventListener('submit', async e => {
   if (!/^[0-9A-Za-z\/\-]{3,15}$/.test(hn)) return msg('HN ไม่ถูกต้อง ใช้ตัวเลข/ตัวอักษร 3-15 ตัว');
   $('go').disabled = true;
   $('go').textContent = 'กำลังบันทึก...';
+  let lineName = '', pictureUrl = '';
+  try { const pf = await liff.getProfile(); lineName = pf.displayName || ''; pictureUrl = pf.pictureUrl || ''; } catch (_) {}
   try {
     const res = await fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ idToken: liff.getIDToken(), name, hn, tel, consent: true })
+      body: JSON.stringify({ idToken: liff.getIDToken(), name, hn, tel, lineName, pictureUrl, consent: true })
     });
     const out = await res.json();
     if (!out.ok) throw new Error(out.error);
-    $('formView').style.display = 'none';
-    $('done').style.display = 'block';
+    $('doneNote').textContent = out.welcome
+      ? 'ข้อความขอบคุณและคำแนะนำหลังฉีดยาตา ส่งเข้าแชตไลน์ของท่านแล้ว'
+      : 'หากยังไม่ได้รับข้อความในแชต กรุณาเพิ่มเพื่อน LINE ของแผนกจักษุ';
+    stopSpeak();
+    $('formView').classList.add('hidden');
+    $('done').classList.remove('hidden');
   } catch (err) {
     msg('บันทึกไม่สำเร็จ: ' + (err.message || 'ลองใหม่อีกครั้ง'));
     $('go').disabled = false;
