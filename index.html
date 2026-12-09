@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ลงทะเบียนรับแจ้งเตือนนัด</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+:root{--ink:#12303a;--teal:#0b5c6b;--mist:#eef4f5;--line:#c9d9dc;--err:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font:18px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;color:var(--ink);background:#fff;padding:24px 20px calc(32px + env(safe-area-inset-bottom))}
+main{max-width:480px;margin:0 auto}
+h1{font-size:26px;line-height:1.3;margin:0 0 8px}
+p{margin:0 0 16px}
+.sample{background:var(--mist);border-left:4px solid var(--teal);padding:12px 16px;margin:0 0 24px;font-size:16px}
+.sample b{display:block;font-size:18px}
+label{display:block;font-weight:600;margin:0 0 4px}
+.hint{font-weight:400;font-size:15px;color:#4d6870}
+input[type=text],input[type=tel]{width:100%;height:54px;font:inherit;padding:0 14px;border:2px solid var(--line);border-radius:8px;margin:0 0 18px;color:var(--ink)}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+details{border:2px solid var(--line);border-radius:8px;padding:12px 16px;margin:6px 0 14px;font-size:16px}
+summary{font-weight:600;cursor:pointer}
+details ul{padding-left:20px;margin:10px 0 0}
+details li{margin:0 0 8px}
+.consent{display:flex;gap:12px;align-items:flex-start;margin:0 0 20px}
+.consent input{width:26px;height:26px;flex:none;margin-top:3px;accent-color:var(--teal)}
+.consent label{font-weight:400;font-size:16px}
+button{width:100%;height:56px;font:600 19px inherit;font-family:inherit;border:0;border-radius:8px;background:var(--teal);color:#fff}
+button:disabled{background:#9db8bd}
+#msg{color:var(--err);margin:12px 0 0;min-height:1.6em}
+#done{display:none}
+</style>
+</head>
+<body>
+<main>
+<section id="formView">
+  <h1>ลงทะเบียนรับแจ้งเตือนนัดฉีดยาตา</h1>
+  <p>กรอกครั้งเดียว ระบบจะส่งข้อความเตือนทางไลน์ก่อนวันนัด 1 วัน</p>
+  <div class="sample"><b>พรุ่งนี้มีนัดค่ะ</b>ตัวอย่างข้อความที่จะได้รับ: วันที่นัด เวลา และสถานที่ ไม่มีชื่อโรคหรือชื่อยาในข้อความ</div>
+
+  <form id="f" novalidate>
+    <label for="name">ชื่อ-สกุล</label>
+    <input id="name" type="text" autocomplete="name" required>
+    <label for="hn">เลขประจำตัวผู้ป่วย (HN) <span class="hint">ดูได้จากบัตรผู้ป่วย</span></label>
+    <input id="hn" type="text" inputmode="text" autocomplete="off" required>
+    <label for="tel">เบอร์โทร <span class="hint">ไม่บังคับ</span></label>
+    <input id="tel" type="tel" autocomplete="tel">
+
+    <details>
+      <summary>อ่านหนังสือแจ้งการประมวลผลข้อมูลส่วนบุคคล (PDPA)</summary>
+      <ul>
+        <li><b>ผู้ควบคุมข้อมูล:</b> [ชื่อหน่วยงาน/โรงพยาบาล] [ที่อยู่]</li>
+        <li><b>ข้อมูลที่เก็บ:</b> ชื่อ-สกุล, เลขประจำตัวผู้ป่วย (HN), เบอร์โทร (ถ้ากรอก), รหัสผู้ใช้ LINE (LINE User ID) และวัน-เวลาที่ให้ความยินยอม</li>
+        <li><b>วัตถุประสงค์:</b> ส่งข้อความแจ้งเตือนนัดฉีดยาตาล่วงหน้า และให้เจ้าหน้าที่คลินิกตาที่ได้รับมอบหมายตรวจสอบ/ติดตามการมาตามนัด</li>
+        <li><b>ข้อมูลอ่อนไหว:</b> HN ที่เชื่อมโยงกับการรักษาถือเป็นข้อมูลสุขภาพ เราจึงขอความยินยอมโดยชัดแจ้งจากท่านก่อนเก็บและใช้ข้อมูล</li>
+        <li><b>ผู้ที่เข้าถึงข้อมูล:</b> เจ้าหน้าที่คลินิกตาที่ได้รับมอบหมายเท่านั้น และผู้ให้บริการ LINE กับ Google ในฐานะผู้ประมวลผลข้อมูล ซึ่งอาจจัดเก็บข้อมูลในต่างประเทศ</li>
+        <li><b>ระยะเวลาเก็บ:</b> จนสิ้นสุดการติดตามการรักษา หรือจนกว่าท่านจะถอนความยินยอม แล้วแต่กรณีใดถึงก่อน [ระบุระยะเวลา]</li>
+        <li><b>สิทธิของท่าน:</b> ขอเข้าถึงหรือขอสำเนา แก้ไข ลบ ระงับการใช้ข้อมูล คัดค้าน และถอนความยินยอมได้ทุกเมื่อ โดยแจ้งเจ้าหน้าที่หรือติดต่อตามช่องทางด้านล่าง การถอนความยินยอมไม่กระทบสิทธิการรักษาของท่าน</li>
+        <li><b>หากไม่ให้ความยินยอม:</b> ท่านยังรับการรักษาได้ตามปกติ เพียงแต่จะไม่ได้รับการแจ้งเตือนทางไลน์</li>
+        <li><b>ติดต่อ/ร้องเรียน:</b> เจ้าหน้าที่คุ้มครองข้อมูลส่วนบุคคล [ชื่อ] โทร [เบอร์] หรือร้องเรียนต่อสำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.)</li>
+      </ul>
+    </details>
+
+    <div class="consent">
+      <input id="consent" type="checkbox">
+      <label for="consent">ข้าพเจ้าได้อ่านหนังสือแจ้งข้างต้นแล้ว และยินยอมให้เก็บ ใช้ ข้อมูลของข้าพเจ้าเพื่อการแจ้งเตือนและติดตามนัด</label>
+    </div>
+    <button id="go" type="submit" disabled>ลงทะเบียน</button>
+    <p id="msg" role="alert"></p>
+  </form>
+</section>
+
+<section id="done">
+  <h1>ลงทะเบียนเรียบร้อยแล้ว</h1>
+  <p>ท่านจะได้รับข้อความเตือนทางไลน์ในวันก่อนนัด หากต้องการยกเลิกหรือแก้ไขข้อมูล กรุณาแจ้งเจ้าหน้าที่คลินิกตา</p>
+  <button type="button" id="close">ปิดหน้านี้</button>
+</section>
+</main>
+
+<script>
+const LIFF_ID = 'ใส่ LIFF ID';
+const API_URL = 'ใส่ URL ของ Apps Script Web App (ลงท้าย /exec)';
+
+const $ = id => document.getElementById(id);
+const msg = t => { $('msg').textContent = t || ''; };
+
+liff.init({ liffId: LIFF_ID })
+  .then(() => { if (!liff.isLoggedIn()) liff.login(); })
+  .catch(() => msg('เปิดหน้านี้จากแอป LINE เท่านั้น'));
+
+$('consent').addEventListener('change', e => { $('go').disabled = !e.target.checked; });
+$('close').addEventListener('click', () => liff.closeWindow());
+
+$('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  msg('');
+  const name = $('name').value.trim(), hn = $('hn').value.trim(), tel = $('tel').value.trim();
+  if (name.length < 3) return msg('กรุณากรอกชื่อ-สกุล');
+  if (!/^[0-9A-Za-z\/\-]{3,15}$/.test(hn)) return msg('HN ไม่ถูกต้อง ใช้ตัวเลข/ตัวอักษร 3-15 ตัว');
+  $('go').disabled = true;
+  $('go').textContent = 'กำลังบันทึก...';
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ idToken: liff.getIDToken(), name, hn, tel, consent: true })
+    });
+    const out = await res.json();
+    if (!out.ok) throw new Error(out.error);
+    $('formView').style.display = 'none';
+    $('done').style.display = 'block';
+  } catch (err) {
+    msg('บันทึกไม่สำเร็จ: ' + (err.message || 'ลองใหม่อีกครั้ง'));
+    $('go').disabled = false;
+    $('go').textContent = 'ลงทะเบียน';
+  }
+});
+</script>
+</body>
+</html>
