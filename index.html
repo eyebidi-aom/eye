@@ -163,8 +163,7 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
 
 <section id="done" class="card hidden">
   <div class="badge"><svg class="i"><use href="#check"/></svg></div>
-  <h2 style="margin:0 0 6px">ลงทะเบียนเรียบร้อยแล้ว</h2>
-  <p>ท่านจะได้รับข้อความเตือนทางไลน์ในวันก่อนนัด หากต้องการแก้ไขหรือยกเลิก กรุณาแจ้งเจ้าหน้าที่แผนกจักษุ</p>
+  <h2 style="margin:0 0 6px">ขอบคุณสำหรับการลงทะเบียนค่ะ</h2>
   <p id="doneNote"></p>
   <div id="deptBox" class="pdpa hidden">
     <p><b>ขั้นสุดท้าย:</b> เพิ่มเพื่อน LINE ของแผนกจักษุไว้ เพื่อให้เจ้าหน้าที่โทรหาท่านทางไลน์ได้เมื่อจำเป็น</p>
@@ -458,14 +457,12 @@ function firstName(full) {
   const s = String(full || '').trim();
   return s.replace(/^(นางสาว|นาง|นาย|น\.ส\.|เด็กชาย|เด็กหญิง|ด\.ช\.|ด\.ญ\.|คุณ)\s*/, '').split(/\s+/)[0] || s.split(/\s+/)[0];
 }
-// Flex ขอบคุณ: การ์ดใบเดียว เรียงจากบนลงล่าง (ไม่ใช่ carousel)
+// Flex ขอบคุณ: ข้อความขอบคุณสั้น ๆ + อาการหลังฉีด + คำแนะนำ + วิดีโอ + ปุ่มโทร (การ์ดใบเดียว เรียงแนวตั้ง)
 function welcomeFlex(first, hn, pic, deptLine) {
   const picOk = /^https:\/\/profile\.line-scdn\.net\//.test(pic || '') ? pic : '';
   const body = [
     fx.who(first, hn, picOk),
-    fx.head('💚', 'ขอบคุณค่ะ'),
-    fx.text(WEL.thanks),
-    fx.sign(),
+    fx.panel([fx.text('💚 ขอบคุณสำหรับการลงทะเบียนค่ะ', { size: 'md', weight: 'bold', color: TH.green, align: 'center' })], TH.tintGreen),
     fx.line(),
     fx.head('🩺', 'สังเกตอาการหลังฉีดยาตา'),
     fx.panel([fx.text('🌿 พบได้ และมักดีขึ้นเอง', { weight: 'bold', color: TH.green })].concat(fx.bullets(WEL.mild, TH.green)), TH.tintGreen),
@@ -475,7 +472,6 @@ function welcomeFlex(first, hn, pic, deptLine) {
     fx.head('✨', 'คำแนะนำการดูแลตัวเอง'),
     fx.panel(fx.bullets(WEL.tips, TH.gold), TH.tintGold),
     fx.line(),
-    // วิดีโออยู่ท้ายการ์ดที่เดียว (ไม่มีหัวข้อซ้ำ)
     { type: 'image', url: FX.VIDEO_PREVIEW, size: 'full', aspectRatio: '16:9', aspectMode: 'cover', cornerRadius: '12px', margin: 'md',
       action: { type: 'uri', label: 'ดูวิดีโอ', uri: FX.VIDEO_LINK } },
     fx.btn('▶ ดูวิดีโอการปฏิบัติตัว', FX.VIDEO_LINK, 'green'),
@@ -483,8 +479,20 @@ function welcomeFlex(first, hn, pic, deptLine) {
   if (deptLine) body.push(fx.btn('เพิ่มเพื่อน LINE แผนก (ไว้โทรหา)', deptLine, 'ghost'));
   return {
     type: 'flex',
-    altText: 'ขอบคุณสำหรับการลงทะเบียน ' + ORG_NAME,
+    altText: 'ขอบคุณสำหรับการลงทะเบียนค่ะ',
     contents: fx.bubble(fx.header(FX.CLINIC, 'ลงทะเบียนเรียบร้อยแล้ว'), body),
+  };
+}
+// การ์ดสำรองแบบสั้น (ใช้เมื่อการ์ดเต็มส่งไม่ผ่าน)
+function welcomeFlexShort(first, hn, pic) {
+  const picOk = /^https:\/\/profile\.line-scdn\.net\//.test(pic || '') ? pic : '';
+  return {
+    type: 'flex',
+    altText: 'ขอบคุณสำหรับการลงทะเบียนค่ะ',
+    contents: fx.bubble(fx.header(FX.CLINIC, 'ลงทะเบียนเรียบร้อยแล้ว'), [
+      fx.who(first, hn, picOk),
+      fx.panel([fx.text('💚 ขอบคุณสำหรับการลงทะเบียนค่ะ', { size: 'md', weight: 'bold', color: TH.green, align: 'center' })], TH.tintGreen),
+    ]),
   };
 }
 
@@ -517,6 +525,8 @@ $('f').addEventListener('submit', async e => {
         await liff.sendMessages([welcomeFlex(firstName(name), hn, pictureUrl, out.deptLine)]);
         sent = true;
       } catch (err) { console.error('sendMessages', err); sendErr = (err && (err.code || err.message)) || ''; }
+      if (!sent) { try { await liff.sendMessages([welcomeFlexShort(firstName(name), hn, pictureUrl)]); sent = true; } catch (err) { console.error('short flex', err); } }
+      if (!sent) { try { await liff.sendMessages([{ type: 'text', text: 'ขอบคุณสำหรับการลงทะเบียนค่ะ' }]); sent = true; } catch (_) {} }
     }
     $('formView').classList.add('hidden');
     $('done').classList.remove('hidden');
@@ -525,13 +535,14 @@ $('f').addEventListener('submit', async e => {
       setTimeout(() => { try { liff.closeWindow(); } catch (_) {} }, 600);
       return;
     }
-    if (inClient) { // ส่ง Flex ไม่สำเร็จ: ไม่ปิดหน้า ให้เห็นสาเหตุ
-      $('doneNote').textContent = 'บันทึกข้อมูลแล้ว แต่ส่งข้อความขอบคุณเข้าแชตไม่สำเร็จ (' + sendErr + ') กรุณาแจ้งเจ้าหน้าที่';
-      showDept(out.deptLine);
+    if (inClient) { // ส่งเข้าแชตไม่ได้จริง ๆ: แจ้งสั้น ๆ แล้วปิดหน้าเอง (ข้อมูลบันทึกแล้ว)
+      console.error('sendMessages failed', sendErr);
+      $('doneNote').textContent = 'ขอบคุณสำหรับการลงทะเบียนค่ะ';
+      setTimeout(() => { try { liff.closeWindow(); } catch (_) {} }, 1500);
       return;
     }
     // เปิดนอกไลน์: สั่งปิดหน้าต่างเองไม่ได้ และส่ง Flex เข้าแชตไม่ได้ จึงโชว์การ์ดสำเร็จไว้
-    $('doneNote').textContent = 'เปิดลิงก์ลงทะเบียนจากแชต LINE ของแผนกจักษุ เพื่อรับข้อความขอบคุณและคำแนะนำ';
+    $('doneNote').textContent = 'ลงทะเบียนเรียบร้อยแล้ว';
     showDept(out.deptLine);
   } catch (err) {
     if (/expired|หมดอายุ/i.test(err.message || '')) return relogin();
