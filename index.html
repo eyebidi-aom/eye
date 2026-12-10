@@ -382,66 +382,73 @@ const WEL = {
   urgent: ['ปวดตามากขึ้น', 'ตามัวลง หรือการมองเห็นเปลี่ยนไป', 'ตาแดงมากขึ้น ไม่ดีขึ้น', 'กลัวแสง น้ำตาไหลมาก', 'มีขี้ตาข้นหรือหนอง'],
   tips: ['ล้างมือให้สะอาดก่อนหยอดยา', 'ไม่ขยี้ตา', 'ระวังน้ำสกปรก ฝุ่น และสระว่ายน้ำตามที่แพทย์แนะนำ', 'ใช้ยาตามที่แพทย์สั่ง', 'มาตามนัดทุกครั้ง'],
 };
-const TH = { navy: '#0F1A5C', navy2: '#1B2A78', gold: '#C9A24B', goldSoft: '#F3E6BD', cream: '#FBF6E9', sage: '#E3ECD6', ink: '#26382B', light: '#FFFFFF', mut: '#CFC8A0', green: '#0F1A5C', err: '#B3261E', errSoft: '#F8E3DF' };
+const ORG_NAME = FX.CLINIC + ' ' + FX.HOSP;
+const TEL_URI = 'tel:' + FX.TEL.replace(/[^0-9]/g, '');
+const TH = { green: '#2F5D3A', cream: '#FBF6E9', gold: '#C9A24B', goldSoft: '#F3E6BD', ink: '#26382B', mut: '#6B7A5E', err: '#B3261E',
+  // สีโปร่งแสง (#RRGGBBAA) ให้ลายพื้นครีมเห็นทะลุ
+  tintGreen: '#2F5D3A1F', tintGold: '#C9A24B38', tintRed: '#B3261E1A', tintWhite: '#FFFFFFB3' };
 const fx = {
   header: (title, sub) => ({
-    type: 'box', layout: 'horizontal', spacing: 'md', backgroundColor: TH.navy, paddingAll: '16px', alignItems: 'center',
+    type: 'box', layout: 'vertical', spacing: 'xs', backgroundColor: TH.green, paddingAll: '16px',
     contents: [
-      { type: 'box', layout: 'vertical', width: '38px', height: '38px', cornerRadius: '10px', backgroundColor: TH.gold,
-        justifyContent: 'center', alignItems: 'center', flex: 0, contents: [{ type: 'text', text: '👁', size: 'lg', align: 'center' }] },
-      { type: 'box', layout: 'vertical', flex: 1, contents: [
-        { type: 'text', text: title, color: '#FFFFFF', weight: 'bold', size: 'md', wrap: true },
-        { type: 'text', text: sub, color: TH.goldSoft, size: 'xs', wrap: true },
-      ] },
+      { type: 'text', text: title, color: '#FFFFFF', weight: 'bold', size: 'lg', wrap: true },
+      { type: 'text', text: sub, color: TH.goldSoft, size: 'xs', wrap: true },
     ],
   }),
+  // แถบคนไข้: รูปโปรไฟล์วงกลม + ชื่อต้น + HN
   who: (first, hn, pic) => ({
-    type: 'box', layout: 'horizontal', spacing: 'md', alignItems: 'center', backgroundColor: TH.navy2,
+    type: 'box', layout: 'horizontal', spacing: 'md', alignItems: 'center', backgroundColor: TH.tintWhite,
     cornerRadius: '40px', paddingAll: '8px', borderWidth: '1px', borderColor: TH.gold,
     contents: [
       { type: 'box', layout: 'vertical', width: '60px', height: '60px', cornerRadius: '30px', borderWidth: '2px', borderColor: TH.gold,
-        backgroundColor: TH.sage, flex: 0, justifyContent: 'center', alignItems: 'center',
+        backgroundColor: TH.tintGold, flex: 0, justifyContent: 'center', alignItems: 'center',
         contents: [pic ? { type: 'image', url: pic, size: 'full', aspectMode: 'cover', aspectRatio: '1:1' }
                        : { type: 'text', text: '👤', size: 'xl', align: 'center' }] },
       { type: 'box', layout: 'vertical', flex: 1, contents: [
-        { type: 'text', text: 'PATIENT · ผู้ลงทะเบียน', size: 'xxs', color: TH.gold },
-        { type: 'text', text: 'คุณ' + first, weight: 'bold', size: 'lg', color: '#FFFFFF', wrap: true },
+        { type: 'text', text: 'คุณ' + first, weight: 'bold', size: 'lg', color: TH.green, wrap: true },
         { type: 'text', text: 'HN ' + (hn || '-'), size: 'sm', color: TH.mut },
       ] },
     ],
   }),
-  title: (t, color) => ({ type: 'text', text: t, weight: 'bold', size: 'lg', color: color || TH.gold, wrap: true }),
-  text: (t, o) => Object.assign({ type: 'text', text: t, size: 'sm', color: TH.light, wrap: true }, o || {}),
-  line: () => ({ type: 'separator', color: TH.gold, margin: 'md' }),
+  // หัวข้อพร้อมไอคอน
+  head: (icon, t, color) => ({
+    type: 'box', layout: 'baseline', spacing: 'sm', margin: 'lg',
+    contents: [
+      { type: 'text', text: icon, size: 'lg', flex: 0 },
+      { type: 'text', text: t, weight: 'bold', size: 'md', color: color || TH.green, wrap: true, flex: 1 },
+    ],
+  }),
+  text: (t, o) => Object.assign({ type: 'text', text: t, size: 'sm', color: TH.ink, wrap: true }, o || {}),
+  line: () => ({ type: 'separator', color: TH.gold, margin: 'lg' }),
   bullets: (items, color) => items.map(t => ({
     type: 'box', layout: 'baseline', spacing: 'sm',
     contents: [{ type: 'text', text: '●', size: 'xxs', flex: 0, color: color }, { type: 'text', text: t, size: 'sm', color: TH.ink, wrap: true, flex: 1 }],
   })),
-  panel: (contents, bg) => ({
-    type: 'box', layout: 'vertical', spacing: 'sm', backgroundColor: bg || TH.cream, cornerRadius: '14px', paddingAll: '14px', margin: 'md',
-    contents: contents.map(c => (c.type === 'text' && c.color === TH.light) ? Object.assign({}, c, { color: TH.ink }) : c),
-  }),
-  btn: (label, uri, alt) => ({
-    type: 'box', layout: 'vertical', cornerRadius: '12px', paddingAll: '12px', margin: 'sm',
-    backgroundColor: alt ? TH.navy : TH.gold, borderWidth: alt ? '1px' : '0px', borderColor: TH.gold,
-    action: { type: 'uri', label: label.slice(0, 20), uri: uri },
-    contents: [{ type: 'text', text: label, align: 'center', weight: 'bold', size: 'sm', color: alt ? TH.gold : TH.navy, wrap: true }],
-  }),
+  panel: (contents, bg) => ({ type: 'box', layout: 'vertical', spacing: 'sm', backgroundColor: bg || TH.tintGreen, cornerRadius: '14px', paddingAll: '14px', margin: 'md', contents: contents }),
+  // kind: green (เขียว) | gold (ทอง) | ghost (ขอบเขียวโปร่ง)
+  btn: (label, uri, kind) => {
+    const k = kind || 'green';
+    const b = { type: 'box', layout: 'vertical', cornerRadius: '12px', paddingAll: '12px', margin: 'md',
+      action: { type: 'uri', label: label.slice(0, 20), uri: uri },
+      contents: [{ type: 'text', text: label, align: 'center', weight: 'bold', size: 'sm', wrap: true,
+                   color: k === 'green' ? '#FFFFFF' : TH.green }] };
+    if (k === 'green') b.backgroundColor = TH.green;
+    if (k === 'gold') b.backgroundColor = TH.gold;
+    if (k === 'ghost') { b.borderWidth = '1px'; b.borderColor = TH.green; }
+    return b;
+  },
   sign: () => fx.panel([
-    fx.text('ด้วยความห่วงใย', { size: 'xs', color: '#6B7A5E' }),
-    fx.text(FX.CLINIC + ' ' + FX.HOSP, { weight: 'bold', color: TH.green }),
-  ]),
-  bubble: (header, body, buttons, hero) => {
+    fx.text('ด้วยความห่วงใย', { size: 'xs', color: TH.mut }),
+    fx.text(ORG_NAME, { weight: 'bold', color: TH.green }),
+  ], TH.tintGold),
+  bubble: (header, body, footer) => {
     const b = {
       type: 'bubble', size: 'mega',
-      styles: { header: { backgroundColor: TH.navy }, body: { backgroundColor: TH.navy }, footer: { backgroundColor: TH.navy } },
+      styles: { header: { backgroundColor: TH.green }, body: { backgroundColor: TH.cream }, footer: { backgroundColor: TH.cream } },
       header: header,
-      body: { type: 'box', layout: 'vertical', paddingAll: '12px', contents: [
-        { type: 'box', layout: 'vertical', spacing: 'sm', paddingAll: '14px', borderWidth: '2px', borderColor: TH.gold, cornerRadius: '16px', contents: body },
-      ] },
+      body: { type: 'box', layout: 'vertical', spacing: 'sm', paddingAll: '16px', contents: body },
     };
-    if (hero) b.hero = hero;
-    if (buttons && buttons.length) b.footer = { type: 'box', layout: 'vertical', spacing: 'sm', paddingAll: '14px', paddingTop: '0px', contents: buttons };
+    if (footer && footer.length) b.footer = { type: 'box', layout: 'vertical', spacing: 'sm', paddingAll: '14px', paddingTop: '0px', contents: footer };
     return b;
   },
 };
@@ -450,37 +457,34 @@ function firstName(full) {
   const s = String(full || '').trim();
   return s.replace(/^(นางสาว|นาง|นาย|น\.ส\.|เด็กชาย|เด็กหญิง|ด\.ช\.|ด\.ญ\.|คุณ)\s*/, '').split(/\s+/)[0] || s.split(/\s+/)[0];
 }
+// Flex ขอบคุณ: การ์ดใบเดียว เรียงจากบนลงล่าง (ไม่ใช่ carousel)
 function welcomeFlex(first, hn, pic, deptLine) {
-  const telUri = 'tel:' + FX.TEL.replace(/[^0-9]/g, '');
   const picOk = /^https:\/\/profile\.line-scdn\.net\//.test(pic || '') ? pic : '';
-  const b1Btns = [fx.btn('▶ ดูวิดีโอการปฏิบัติตัว', FX.VIDEO_LINK)];
-  if (deptLine) b1Btns.push(fx.btn('เพิ่มเพื่อน LINE แผนก (ไว้โทรหา)', deptLine, true));
-  const b1 = fx.bubble(fx.header(FX.CLINIC, 'ลงทะเบียนเรียบร้อยแล้ว'), [
+  const body = [
     fx.who(first, hn, picOk),
-    fx.title('ขอบคุณค่ะ'),
-    fx.line(),
-    fx.text(WEL.thanks, { margin: 'md' }),
+    fx.head('💚', 'ขอบคุณค่ะ'),
+    fx.text(WEL.thanks),
     fx.sign(),
-    fx.text('เลื่อนไปทางขวาเพื่อดูคำแนะนำ 👉', { size: 'xs', color: TH.mut, margin: 'md' }),
-  ], b1Btns);
-  const b2 = fx.bubble(fx.header('สังเกตอาการหลังฉีดยาตา', 'อาการที่พบได้ และอาการที่ต้องรีบมา'), [
-    fx.panel([fx.text('พบได้ และมักดีขึ้นเอง', { weight: 'bold', color: TH.green })].concat(fx.bullets(WEL.mild, TH.green)), TH.sage),
-    fx.panel([fx.text('รีบมาพบแพทย์ทันทีหากมี', { weight: 'bold', color: TH.err })].concat(fx.bullets(WEL.urgent, TH.err)), TH.errSoft),
-  ], [fx.btn('โทรหาแผนก', telUri)]);
-  const b3 = fx.bubble(fx.header('คำแนะนำการดูแลตัวเอง', 'สำหรับผู้ป่วยฉีดยาเข้าวุ้นตา'), [
-    fx.panel(fx.bullets(WEL.tips, TH.gold), TH.goldSoft),
-  ]);
-  const b4 = fx.bubble(fx.header('วิดีโอการปฏิบัติตัว', 'ดูซ้ำได้ทุกเมื่อ'), [
-    fx.title('สำหรับผู้ป่วยฉีดยาเข้าวุ้นตา'),
-    fx.text('แตะที่รูปหรือปุ่มด้านล่างเพื่อเปิดวิดีโอ', { color: TH.mut }),
-  ], [fx.btn('▶ ดูวิดีโอ', FX.VIDEO_LINK)], {
-    type: 'image', url: FX.VIDEO_PREVIEW, size: 'full', aspectRatio: '16:9', aspectMode: 'cover',
-    action: { type: 'uri', label: 'ดูวิดีโอ', uri: FX.VIDEO_LINK },
-  });
+    fx.line(),
+    fx.head('🩺', 'สังเกตอาการหลังฉีดยาตา'),
+    fx.panel([fx.text('🌿 พบได้ และมักดีขึ้นเอง', { weight: 'bold', color: TH.green })].concat(fx.bullets(WEL.mild, TH.green)), TH.tintGreen),
+    fx.panel([fx.text('🚨 รีบมาพบแพทย์ทันทีหากมี', { weight: 'bold', color: TH.err })].concat(fx.bullets(WEL.urgent, TH.err)), TH.tintRed),
+    fx.btn('📞 โทรหาแผนก ' + FX.TEL, TEL_URI, 'gold'),
+    fx.line(),
+    fx.head('✨', 'คำแนะนำการดูแลตัวเอง'),
+    fx.panel(fx.bullets(WEL.tips, TH.gold), TH.tintGold),
+    fx.line(),
+    fx.head('🎬', 'วิดีโอการปฏิบัติตัว'),
+    fx.text('สำหรับผู้ป่วยฉีดยาเข้าวุ้นตา', { color: TH.mut, size: 'xs' }),
+    { type: 'image', url: FX.VIDEO_PREVIEW, size: 'full', aspectRatio: '16:9', aspectMode: 'cover', cornerRadius: '12px', margin: 'md',
+      action: { type: 'uri', label: 'ดูวิดีโอ', uri: FX.VIDEO_LINK } },
+    fx.btn('▶ ดูวิดีโอ', FX.VIDEO_LINK, 'green'),
+  ];
+  if (deptLine) body.push(fx.btn('เพิ่มเพื่อน LINE แผนก (ไว้โทรหา)', deptLine, 'ghost'));
   return {
     type: 'flex',
-    altText: 'ขอบคุณสำหรับการลงทะเบียน ' + FX.CLINIC + ' ' + FX.HOSP,
-    contents: { type: 'carousel', contents: [b1, b2, b3, b4] },
+    altText: 'ขอบคุณสำหรับการลงทะเบียน ' + ORG_NAME,
+    contents: fx.bubble(fx.header(FX.CLINIC, 'ลงทะเบียนเรียบร้อยแล้ว'), body),
   };
 }
 
