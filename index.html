@@ -64,6 +64,10 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
 #scan{position:fixed;inset:0;height:100dvh;background:rgba(20,40,25,.92);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1.25rem;color:#fff;text-align:center}
 #scan video{width:100%;max-width:420px;max-height:55vh;aspect-ratio:4/3;object-fit:cover;border-radius:20px;border:3px solid var(--gold);background:#000}
 #scan button{min-height:48px;padding:0 1.75rem;border:0;border-radius:14px;background:var(--cream);color:var(--green);font:500 1.0625rem "Prompt",sans-serif}
+/* โปรไฟล์ LINE ของผู้ลงทะเบียน (รูปวงกลม) */
+.me{display:flex;align-items:center;gap:.75rem;margin:0 0 1rem;padding:.625rem;background:var(--sage);border-radius:1rem}
+.me img{width:3.5rem;height:3.5rem;border-radius:50%;object-fit:cover;border:3px solid var(--gold);flex:none;background:#fff}
+.me span{font-weight:500;color:var(--green)}
 /* จอเล็ก หรือขยายตัวอักษรมาก: ลดขอบให้เหลือที่สำหรับข้อความ */
 @media (max-width:400px){main{padding-left:max(.625rem,env(safe-area-inset-left));padding-right:max(.625rem,env(safe-area-inset-right))}.card{padding:1rem .75rem}.pdpa{padding:.75rem .625rem}.hint{display:block}}
 /* แท็บเล็ต: ขยายความกว้างและตัวอักษร */
@@ -112,6 +116,8 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
 
   <form id="f" class="card" novalidate>
     <div class="fields">
+    <div id="me" class="me hidden"><img id="meImg" alt=""><span id="meName"></span></div>
+
     <label class="t" for="name">ชื่อ-สกุล <span class="hint">พิมพ์ หรือกดไมค์เพื่อพูด</span></label>
     <div class="field"><svg class="i"><use href="#user"/></svg>
       <input id="name" type="text" autocomplete="name" required>
@@ -204,7 +210,13 @@ liff.init({ liffId: LIFF_ID })
       const d = JSON.parse(sessionStorage.getItem('regDraft') || 'null');
       if (d) { $('name').value = d.name || ''; $('hn').value = d.hn || ''; $('tel').value = d.tel || ''; sessionStorage.removeItem('regDraft'); }
     } catch (_) {}
-    liff.getProfile().then(p => { profile = p; }).catch(() => {}); // ดึงไว้ก่อน ตอนกดลงทะเบียนจะได้ไม่ต้องรอ
+    // ดึงโปรไฟล์ไว้ก่อน ตอนกดลงทะเบียนจะได้ไม่ต้องรอ และแสดงรูปวงกลมให้ผู้ใช้เห็น
+    liff.getProfile().then(p => {
+      profile = p;
+      if (p.pictureUrl) $('meImg').src = p.pictureUrl;
+      $('meName').textContent = p.displayName || '';
+      if (p.pictureUrl || p.displayName) $('me').classList.remove('hidden');
+    }).catch(() => {});
   })
   .catch(() => msg('กรุณาเปิดหน้านี้จากแอป LINE'));
 
@@ -402,19 +414,21 @@ $('f').addEventListener('submit', async e => {
     stopSpeak();
     // ส่งข้อความเข้าแชตในนามคนไข้ (ฟรี) -> LINE OA ตอบกลับด้วย Flex ขอบคุณ (ฟรี) แล้วปิดหน้านี้อัตโนมัติ
     let sent = false;
+    const inClient = liff.isInClient();
     try {
-      if (liff.isInClient()) {
+      if (inClient) {
         await liff.sendMessages([{ type: 'text', text: '✅ ลงทะเบียนเรียบร้อยแล้ว HN ' + hn }]);
         sent = true;
       }
     } catch (_) {}
     $('formView').classList.add('hidden');
     $('done').classList.remove('hidden');
-    if (sent) {
-      $('doneNote').textContent = 'กำลังกลับไปที่แชต ข้อความขอบคุณและคำแนะนำจะส่งเข้าแชตของท่าน';
-      setTimeout(() => { try { liff.closeWindow(); } catch (_) {} }, 1500);
+    if (inClient) { // ในไลน์: ปิดเองทันที ไม่ต้องถาม
+      $('doneNote').textContent = sent ? 'กำลังกลับไปที่แชต...' : 'ลงทะเบียนเรียบร้อยแล้ว';
+      setTimeout(() => { try { liff.closeWindow(); } catch (_) {} }, 600);
       return;
     }
+    // เปิดนอกไลน์: สั่งปิดหน้าต่างเองไม่ได้ จึงโชว์การ์ดสำเร็จไว้
     $('doneNote').textContent = out.welcome
       ? 'ข้อความขอบคุณและคำแนะนำหลังฉีดยาตา ส่งเข้าแชตไลน์ของท่านแล้ว'
       : 'เปิดลิงก์ลงทะเบียนจากแชต LINE ของแผนกจักษุ เพื่อรับข้อความขอบคุณและคำแนะนำ';
