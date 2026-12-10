@@ -131,6 +131,10 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
     <label class="t" for="tel">เบอร์โทร <span class="hint">ไม่บังคับ</span></label>
     <div class="field"><svg class="i"><use href="#phone"/></svg>
       <input id="tel" class="nb" type="tel" autocomplete="tel"></div>
+
+    <label class="t" for="lineId">LINE ID <span class="hint">ไม่บังคับ · ดูได้ที่ LINE &gt; ตั้งค่า &gt; โปรไฟล์ &gt; ไอดี</span></label>
+    <div class="field"><svg class="i"><use href="#user"/></svg>
+      <input id="lineId" class="nb" type="text" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="60" placeholder="เช่น somchai123"></div>
     <button type="button" class="speak hidden" id="extBtn" style="margin:0 0 16px">เปิดใน Chrome / Safari เพื่อสแกนบาร์โค้ด</button>
 
     </div>
@@ -141,7 +145,7 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
       <p id="speakMsg" role="status"></p>
       <ul id="pdpaText">
         <li><b>ผู้ควบคุมข้อมูล:</b> สถาบันบำราศนราดูร (แผนกจักษุ) 38 ซอยติวานนท์ 14 ถนนติวานนท์ ตำบลตลาดขวัญ อำเภอเมืองนนทบุรี จังหวัดนนทบุรี 11000</li>
-        <li><b>ข้อมูลที่เก็บ:</b> ชื่อ-สกุล, เลขประจำตัวผู้ป่วย (HN), เบอร์โทร (ถ้ากรอก), รหัสผู้ใช้ LINE (LINE User ID), ชื่อที่แสดงใน LINE, รูปโปรไฟล์ LINE และวัน-เวลาที่ให้ความยินยอม</li>
+        <li><b>ข้อมูลที่เก็บ:</b> ชื่อ-สกุล, เลขประจำตัวผู้ป่วย (HN), เบอร์โทร (ถ้ากรอก), LINE ID (ถ้ากรอก), รหัสผู้ใช้ LINE (LINE User ID), ชื่อที่แสดงใน LINE, รูปโปรไฟล์ LINE และวัน-เวลาที่ให้ความยินยอม</li>
         <li><b>วัตถุประสงค์:</b> ส่งข้อความแจ้งเตือนนัดฉีดยาตาล่วงหน้า และให้เจ้าหน้าที่แผนกจักษุที่ได้รับมอบหมายตรวจสอบ/ติดตามการมาตามนัด โดยใช้ชื่อและรูปโปรไฟล์ LINE ช่วยให้เจ้าหน้าที่ระบุตัวผู้ป่วยในแชตได้ถูกต้อง และใช้ติดต่อหรือโทรกลับทาง LINE ของแผนกจักษุเมื่อจำเป็น ในกรณีที่ท่านเพิ่มเพื่อนไว้</li>
         <li><b>ข้อมูลอ่อนไหว:</b> HN ที่เชื่อมโยงกับการรักษาถือเป็นข้อมูลสุขภาพ เราจึงขอความยินยอมโดยชัดแจ้งจากท่านก่อนเก็บและใช้ข้อมูล</li>
         <li><b>ผู้ที่เข้าถึงข้อมูล:</b> เจ้าหน้าที่แผนกจักษุที่ได้รับมอบหมายเท่านั้น และผู้ให้บริการ LINE กับ Google ในฐานะผู้ประมวลผลข้อมูล ซึ่งอาจจัดเก็บข้อมูลในต่างประเทศ</li>
@@ -193,7 +197,7 @@ function relogin() {
   if (Date.now() - last < 60000) return msg('ยืนยันตัวตนกับ LINE ไม่สำเร็จ กรุณาปิดหน้านี้แล้วเปิดใหม่จากแชต LINE');
   try {
     sessionStorage.setItem('relog', Date.now());
-    sessionStorage.setItem('regDraft', JSON.stringify({ name: $('name').value, hn: $('hn').value, tel: $('tel').value }));
+    sessionStorage.setItem('regDraft', JSON.stringify({ name: $('name').value, hn: $('hn').value, tel: $('tel').value, lineId: $('lineId').value }));
   } catch (_) {}
   try { liff.logout(); } catch (_) {}
   liff.login();
@@ -205,7 +209,7 @@ liff.init({ liffId: LIFF_ID })
     if (!tokenOk()) return relogin();
     try { // คืนค่าที่กรอกไว้ก่อนขอ token ใหม่
       const d = JSON.parse(sessionStorage.getItem('regDraft') || 'null');
-      if (d) { $('name').value = d.name || ''; $('hn').value = d.hn || ''; $('tel').value = d.tel || ''; sessionStorage.removeItem('regDraft'); }
+      if (d) { $('name').value = d.name || ''; $('hn').value = d.hn || ''; $('tel').value = d.tel || ''; $('lineId').value = d.lineId || ''; sessionStorage.removeItem('regDraft'); }
     } catch (_) {}
     // ดึงโปรไฟล์ไว้ก่อน ตอนกดลงทะเบียนจะได้ไม่ต้องรอ และแสดงรูปวงกลมให้ผู้ใช้เห็น
     liff.getProfile().then(p => {
@@ -504,8 +508,13 @@ $('f').addEventListener('submit', async e => {
   e.preventDefault();
   msg('');
   const name = $('name').value.trim(), hn = $('hn').value.trim(), tel = $('tel').value.trim();
+  // LINE ID: รับไอดีเปล่า ~ไอดี หรือวางลิงก์ line.me/ti/p/~ไอดี
+  let lineId = $('lineId').value.trim();
+  const lm = lineId.match(/line\.me\/(?:R\/)?ti\/p\/~([^\/?#\s]+)/i); if (lm) lineId = decodeURIComponent(lm[1]);
+  lineId = lineId.replace(/^[~@]/, '').toLowerCase();
   if (name.length < 3) return msg('กรุณากรอกชื่อ-สกุล');
   if (!/^[0-9]{3,15}$/.test(hn)) return msg('HN ไม่ถูกต้อง ใช้ตัวเลข 3-15 หลัก');
+  if (lineId && !/^[a-z0-9._-]{4,20}$/.test(lineId)) return msg('LINE ID ไม่ถูกต้อง ใช้ภาษาอังกฤษตัวเล็ก ตัวเลข . - _ ยาว 4-20 ตัว (เว้นว่างได้)');
   if (!tokenOk()) return relogin();
   $('go').disabled = true;
   $('go').textContent = 'กำลังบันทึก...';
@@ -515,7 +524,7 @@ $('f').addEventListener('submit', async e => {
     const res = await fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ idToken: liff.getIDToken(), name, hn, tel, lineName, pictureUrl, consent: true })
+      body: JSON.stringify({ idToken: liff.getIDToken(), name, hn, tel, lineId, lineName, pictureUrl, consent: true })
     });
     const out = await res.json();
     if (!out.ok) throw new Error(out.error);
