@@ -8,7 +8,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <style>
 :root{--cream:#fbf6e9;--card:#fffdf7;--green:#2f5d3a;--sage:#e3ecd6;--gold:#c9a24b;--goldsoft:#f3e6bd;--ink:#26382b;--line:#e4d9b8;--err:#b3261e}
 *{box-sizing:border-box}
@@ -16,7 +15,7 @@
 html{font-size:calc(100% * var(--z,1));-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;font:1.0625rem/1.6 "Prompt",system-ui,sans-serif;color:var(--ink);background:var(--cream);padding-bottom:calc(2rem + env(safe-area-inset-bottom));overflow-wrap:anywhere}
 .top{background:var(--green);color:#fff;padding:calc(.875rem + env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) 3.25rem max(1rem,env(safe-area-inset-left));border-radius:0 0 1.75rem 1.75rem}
-.top-in{max-width:32.5rem;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
+.top-in{max-width:var(--w,32.5rem);margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
 .brand{display:flex;align-items:center;gap:.75rem;flex:1 1 12rem;min-width:0}
 .logo{width:2.5rem;height:2.5rem;flex:none;border-radius:.75rem;background:var(--gold);display:grid;place-items:center}
 .logo svg{width:1.5rem;height:1.5rem;stroke:#fff}
@@ -27,7 +26,7 @@ body{margin:0;font:1.0625rem/1.6 "Prompt",system-ui,sans-serif;color:var(--ink);
 .zoom button{min-width:44px;height:44px;border:2px solid var(--gold);border-radius:12px;background:rgba(255,255,255,.08);color:#fff;font:600 16px/1 "Prompt",sans-serif;padding:0 8px}
 .zoom button:disabled{opacity:.35}
 #zr{font-size:14px}
-main{max-width:32.5rem;margin:-2rem auto 0;padding:0 max(1rem,env(safe-area-inset-right)) 0 max(1rem,env(safe-area-inset-left))}
+main{max-width:var(--w,32.5rem);margin:-2rem auto 0;padding:0 max(1rem,env(safe-area-inset-right)) 0 max(1rem,env(safe-area-inset-left))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:1.375rem;padding:1.25rem 1.125rem;margin:0 0 1rem}
 svg.i{width:1.375em;height:1.375em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 label.t{display:block;font-weight:500;margin:0 0 .375rem}
@@ -67,7 +66,17 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
 #scan button{min-height:48px;padding:0 1.75rem;border:0;border-radius:14px;background:var(--cream);color:var(--green);font:500 1.0625rem "Prompt",sans-serif}
 /* จอเล็ก หรือขยายตัวอักษรมาก: ลดขอบให้เหลือที่สำหรับข้อความ */
 @media (max-width:400px){main{padding-left:max(.625rem,env(safe-area-inset-left));padding-right:max(.625rem,env(safe-area-inset-right))}.card{padding:1rem .75rem}.pdpa{padding:.75rem .625rem}.hint{display:block}}
-@media (min-width:700px){.card{padding:1.625rem}}
+/* แท็บเล็ต: ขยายความกว้างและตัวอักษร */
+@media (min-width:768px){:root{--w:46rem}html{font-size:calc(106.25% * var(--z,1))}.card{padding:1.75rem 2rem}.top{padding-bottom:3.75rem}}
+/* PC / แท็บเล็ตแนวนอน: ฟอร์มซ้าย หนังสือแจ้ง PDPA ขวา */
+@media (min-width:1100px){:root{--w:72rem}
+  #f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:2.5rem;align-items:start}
+  #f .fields{grid-column:1;grid-row:1}
+  #f .consent{grid-column:1;grid-row:2;margin-top:.5rem}
+  #f .go{grid-column:1;grid-row:3}
+  #f #msg{grid-column:1;grid-row:4}
+  #f .pdpa{grid-column:2;grid-row:1 / span 4;margin:0}
+  #done{max-width:42rem;margin-left:auto;margin-right:auto}}
 @media (orientation:landscape) and (max-height:480px){.top{padding-bottom:2.5rem}}
 </style>
 </head>
@@ -102,6 +111,7 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
 <section id="formView">
 
   <form id="f" class="card" novalidate>
+    <div class="fields">
     <label class="t" for="name">ชื่อ-สกุล <span class="hint">พิมพ์ หรือกดไมค์เพื่อพูด</span></label>
     <div class="field"><svg class="i"><use href="#user"/></svg>
       <input id="name" type="text" autocomplete="name" required>
@@ -111,10 +121,13 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
     <div class="field"><svg class="i"><use href="#id"/></svg>
       <input id="hn" type="text" autocomplete="off" autocapitalize="characters" required>
       <button type="button" class="act" id="scanBtn" aria-label="สแกนบาร์โค้ด HN"><svg class="i"><use href="#bar"/></svg></button></div>
+    <input id="hnPhoto" type="file" accept="image/*" capture="environment" class="hidden">
 
     <label class="t" for="tel">เบอร์โทร <span class="hint">ไม่บังคับ</span></label>
     <div class="field"><svg class="i"><use href="#phone"/></svg>
       <input id="tel" class="nb" type="tel" autocomplete="tel"></div>
+
+    </div>
 
     <section class="pdpa" aria-labelledby="pdpaT">
       <h2 id="pdpaT"><svg class="i"><use href="#shield"/></svg>หนังสือแจ้งการประมวลผลข้อมูล (PDPA)</h2>
@@ -168,48 +181,97 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzJyjluEdD6xdL1Z8RFj6m3
 const $ = id => document.getElementById(id);
 const msg = t => { $('msg').textContent = t || ''; };
 
+let profile = null;
 liff.init({ liffId: LIFF_ID })
-  .then(() => { if (!liff.isLoggedIn()) liff.login(); })
+  .then(() => {
+    if (!liff.isLoggedIn()) return liff.login();
+    liff.getProfile().then(p => { profile = p; }).catch(() => {}); // ดึงไว้ก่อน ตอนกดลงทะเบียนจะได้ไม่ต้องรอ
+  })
   .catch(() => msg('กรุณาเปิดหน้านี้จากแอป LINE'));
 
 $('consent').addEventListener('change', e => { $('go').disabled = !e.target.checked; });
 $('close').addEventListener('click', () => liff.closeWindow());
 
-/* ---- สแกนบาร์โค้ด HN ---- */
-let reader = null;
+/* ---- สแกนบาร์โค้ด HN ----
+   ในแอป LINE เปิดกล้องสดไม่ได้ จึงใช้วิธี "ถ่ายรูปบาร์โค้ด" แล้วอ่านจากรูป (ใช้ได้ทุกเครื่อง)
+   ไลบรารีอ่านบาร์โค้ดโหลดเฉพาะตอนกดสแกน หน้าเว็บจึงเปิดเร็วขึ้น */
+let zxP = null, reader = null, usePhoto = false;
+function loadZX() {
+  return zxP || (zxP = new Promise((ok, no) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
+    sc.onload = ok; sc.onerror = () => { zxP = null; no(new Error('load')); };
+    document.head.appendChild(sc);
+  }));
+}
+function newReader() {
+  const h = new Map(); h.set(ZXing.DecodeHintType.TRY_HARDER, true);
+  return new ZXing.BrowserMultiFormatReader(h);
+}
+const inLine = () => { try { return liff.isInClient(); } catch (_) { return false; } };
 function closeScan() {
   try { reader && reader.reset(); } catch (_) {}
   reader = null;
   $('scan').classList.add('hidden');
 }
-$('scanBtn').addEventListener('click', async () => {
+$('scanBtn').addEventListener('click', () => {
   msg('');
+  if (usePhoto || inLine() || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
+    $('hnPhoto').click();           // เปิดกล้องถ่ายรูปของเครื่อง
+    loadZX().catch(() => {});        // โหลดไลบรารีระหว่างรอถ่ายรูป
+    return;
+  }
+  liveScan();
+});
+async function liveScan() {
   $('scan').classList.remove('hidden');
   try {
-    reader = new ZXing.BrowserMultiFormatReader();
+    await loadZX();
+    reader = newReader();
     await reader.decodeFromConstraints({ video: { facingMode: 'environment' } }, 'cam', res => {
       if (res) { $('hn').value = res.getText().replace(/\s+/g, ''); closeScan(); }
     });
   } catch (e) {
-    closeScan();
-    msg('เปิดกล้องไม่ได้ กรุณาอนุญาตการใช้กล้อง หรือพิมพ์ HN เอง');
+    closeScan(); usePhoto = true;
+    msg('เปิดกล้องสดไม่ได้ กดปุ่มสแกนอีกครั้งเพื่อถ่ายรูปบาร์โค้ดแทน');
+  }
+}
+$('scanClose').addEventListener('click', closeScan);
+$('hnPhoto').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  msg('กำลังอ่านบาร์โค้ด...');
+  try {
+    await loadZX();
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(f); });
+    const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const res = await newReader().decodeFromImageUrl(c.toDataURL('image/jpeg', .92));
+    $('hn').value = res.getText().replace(/\s+/g, '');
+    msg('อ่าน HN ได้แล้ว กรุณาตรวจสอบตัวเลขอีกครั้ง');
+  } catch (err) {
+    msg('อ่านบาร์โค้ดไม่ได้ ลองถ่ายใหม่ให้บาร์โค้ดเต็มภาพและชัด หรือพิมพ์ HN เอง');
   }
 });
-$('scanClose').addEventListener('click', closeScan);
 
-/* ---- พิมพ์ชื่อด้วยเสียง ---- */
+/* ---- พิมพ์ชื่อด้วยเสียง ----
+   แอป LINE ไม่รองรับการฟังเสียงในหน้าเว็บ จึงแนะนำให้ใช้ปุ่มไมค์บนคีย์บอร์ดของมือถือแทน (ใช้ได้ทุกเครื่อง) */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const KB_TIP = 'แตะปุ่มไมค์ 🎤 บนคีย์บอร์ดของมือถือ แล้วพูดชื่อ-สกุลได้เลย';
+function useKeyboardMic() { $('name').focus(); msg(KB_TIP); }
+if (!SR || inLine()) document.querySelector('label[for=name] .hint').textContent = 'พิมพ์ หรือแตะไมค์บนคีย์บอร์ดเพื่อพูด';
 $('mic').addEventListener('click', () => {
-  if (!SR) return msg('เครื่องนี้ยังไม่รองรับพูดในหน้านี้ ลองใช้ไมค์บนคีย์บอร์ดแทน');
+  if (!SR || inLine()) return useKeyboardMic();
   msg('');
   const r = new SR();
   r.lang = 'th-TH';
   r.interimResults = false;
   $('mic').classList.add('on');
   r.onresult = e => { $('name').value = e.results[0][0].transcript.trim(); msg('กรุณาตรวจชื่อ-สกุลอีกครั้ง'); };
-  r.onerror = () => msg('ฟังเสียงไม่สำเร็จ ลองใหม่หรือพิมพ์เอง');
+  r.onerror = e => { /not-allowed|service-not-allowed|audio-capture/.test(e.error) ? useKeyboardMic() : msg('ฟังเสียงไม่สำเร็จ ลองใหม่หรือพิมพ์เอง'); };
   r.onend = () => $('mic').classList.remove('on');
-  r.start();
+  try { r.start(); } catch (_) { $('mic').classList.remove('on'); useKeyboardMic(); }
 });
 
 /* ---- ขนาดตัวอักษร ---- */
@@ -282,8 +344,8 @@ $('f').addEventListener('submit', async e => {
   if (!/^[0-9A-Za-z\/\-]{3,15}$/.test(hn)) return msg('HN ไม่ถูกต้อง ใช้ตัวเลข/ตัวอักษร 3-15 ตัว');
   $('go').disabled = true;
   $('go').textContent = 'กำลังบันทึก...';
-  let lineName = '', pictureUrl = '';
-  try { const pf = await liff.getProfile(); lineName = pf.displayName || ''; pictureUrl = pf.pictureUrl || ''; } catch (_) {}
+  if (!profile) { try { profile = await liff.getProfile(); } catch (_) {} }
+  const lineName = (profile && profile.displayName) || '', pictureUrl = (profile && profile.pictureUrl) || '';
   try {
     const res = await fetch(API_URL, {
       method: 'POST',
