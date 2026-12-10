@@ -12,59 +12,63 @@
 <style>
 :root{--cream:#fbf6e9;--card:#fffdf7;--green:#2f5d3a;--sage:#e3ecd6;--gold:#c9a24b;--goldsoft:#f3e6bd;--ink:#26382b;--line:#e4d9b8;--err:#b3261e}
 *{box-sizing:border-box}
-html{font-size:calc(16px*var(--z,1))}
-body{margin:0;font:1.0625rem/1.6 "Prompt",system-ui,sans-serif;color:var(--ink);background:var(--cream);padding:0 0 calc(32px + env(safe-area-inset-bottom))}
-.top{background:var(--green);color:#fff;padding:calc(14px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 52px max(16px,env(safe-area-inset-left));border-radius:0 0 28px 28px}
-.top-in{max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px}
-.logo{width:40px;height:40px;flex:none;border-radius:12px;background:var(--gold);display:grid;place-items:center}
-.logo svg{width:24px;height:24px;stroke:#fff}
-.top-in>div:nth-child(2){min-width:0}
-.zoom{margin-left:auto;display:flex;gap:6px;flex:none}
-.zoom button{min-width:44px;height:44px;border:2px solid var(--gold);border-radius:12px;background:rgba(255,255,255,.08);color:#fff;font:600 16px "Prompt",sans-serif;line-height:1;padding:0 8px}
+/* ทุกขนาดใช้ rem/em จึงขยายตามปุ่มปรับตัวอักษรทั้งหน้า  100% = เคารพขนาดตัวอักษรที่ผู้ใช้ตั้งในเครื่อง */
+html{font-size:calc(100% * var(--z,1));-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;font:1.0625rem/1.6 "Prompt",system-ui,sans-serif;color:var(--ink);background:var(--cream);padding-bottom:calc(2rem + env(safe-area-inset-bottom));overflow-wrap:anywhere}
+.top{background:var(--green);color:#fff;padding:calc(.875rem + env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) 3.25rem max(1rem,env(safe-area-inset-left));border-radius:0 0 1.75rem 1.75rem}
+.top-in{max-width:32.5rem;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
+.brand{display:flex;align-items:center;gap:.75rem;flex:1 1 12rem;min-width:0}
+.logo{width:2.5rem;height:2.5rem;flex:none;border-radius:.75rem;background:var(--gold);display:grid;place-items:center}
+.logo svg{width:1.5rem;height:1.5rem;stroke:#fff}
+.top h1{margin:0;font-size:1.375rem;line-height:1.25;font-weight:600}
+.top p{margin:0;color:#e8e2c8;font-size:.9375rem;line-height:1.35}
+/* ปุ่มปรับขนาดใช้ px คงที่ ไม่ให้ตัวปุ่มโตตามจนล้นจอ */
+.zoom{display:flex;align-items:center;gap:6px;flex:none;margin-left:auto}
+.zoom button{min-width:44px;height:44px;border:2px solid var(--gold);border-radius:12px;background:rgba(255,255,255,.08);color:#fff;font:600 16px/1 "Prompt",sans-serif;padding:0 8px}
 .zoom button:disabled{opacity:.35}
-.top h1{margin:0;font-size:clamp(1.125rem,5vw,1.375rem);line-height:1.25;font-weight:600}
-.top p{margin:0;color:#e8e2c8;font-size:clamp(0.8125rem,3.6vw,0.9375rem);line-height:1.3}
-main{max-width:520px;margin:-32px auto 0;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
-.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 18px;margin:0 0 16px}
-svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-label.t{display:block;font-weight:500;margin:0 0 6px}
-.hint{font-weight:400;font-size:0.875rem;color:#6b7a5e}
-.field{position:relative;margin:0 0 16px}
-.field>.i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--gold)}
-.field input{width:100%;min-height:3.4rem;font:inherit;padding:0 3.75rem 0 46px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
-.field input.nb{padding-right:14px}
-.act{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;border-radius:11px;background:var(--sage);color:var(--green);display:grid;place-items:center;padding:0}
+#zr{font-size:14px}
+main{max-width:32.5rem;margin:-2rem auto 0;padding:0 max(1rem,env(safe-area-inset-right)) 0 max(1rem,env(safe-area-inset-left))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:1.375rem;padding:1.25rem 1.125rem;margin:0 0 1rem}
+svg.i{width:1.375em;height:1.375em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+label.t{display:block;font-weight:500;margin:0 0 .375rem}
+.hint{font-weight:400;font-size:.875rem;color:#6b7a5e}
+.field{position:relative;margin:0 0 1rem}
+.field>.i{position:absolute;left:.875rem;top:50%;transform:translateY(-50%);color:var(--gold)}
+.field input{width:100%;min-height:3.4rem;font:inherit;padding:.5rem 3.5rem .5rem 2.9rem;border:2px solid var(--line);border-radius:.875rem;background:#fff;color:var(--ink)}
+.field input.nb{padding-right:.875rem}
+.act{position:absolute;right:.375rem;top:50%;transform:translateY(-50%);width:2.6rem;height:2.6rem;border:0;border-radius:.7rem;background:var(--sage);color:var(--green);display:grid;place-items:center;padding:0}
 .act.on{background:var(--gold);color:#fff;animation:pulse 1s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 7px rgba(201,162,75,.3)}}
 @media (prefers-reduced-motion:reduce){.act.on{animation:none}}
 input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.pdpa{background:var(--sage);border-radius:16px;padding:14px;margin:0 0 14px}
-.pdpa h2{margin:0;font-size:1.0625rem;font-weight:500;display:flex;gap:10px;align-items:center;color:var(--green)}
-.pdpa ul{padding-left:1.25rem;margin:12px 0 0;font-size:.9375rem}
+.pdpa{background:var(--sage);border-radius:1rem;padding:.875rem;margin:0 0 .875rem}
+.pdpa h2{margin:0;font-size:1.0625rem;font-weight:500;display:flex;gap:.625rem;align-items:center;color:var(--green)}
+.pdpa ul{padding-left:1.25rem;margin:.75rem 0 0;font-size:.9375rem}
 .pdpa li{margin:0 0 .5rem}
-.speak{width:100%;min-height:3rem;margin:12px 0 0;border:2px solid var(--green);border-radius:14px;background:#fff;color:var(--green);font:500 1.0625rem "Prompt",sans-serif;display:flex;gap:10px;align-items:center;justify-content:center}
+.speak{width:100%;min-height:3rem;margin:.75rem 0 0;border:2px solid var(--green);border-radius:.875rem;background:#fff;color:var(--green);font:500 1.0625rem "Prompt",sans-serif;display:flex;gap:.625rem;align-items:center;justify-content:center;padding:.5rem}
 .speak.on{background:var(--green);color:#fff}
-#speakMsg{color:var(--err);font-size:.875rem;margin:8px 0 0;min-height:1.2em}
-.consent{display:flex;gap:12px;align-items:flex-start;margin:0 0 18px}
-.consent input{width:1.6rem;height:1.6rem;flex:none;margin-top:3px;accent-color:var(--green)}
-.consent label{font-size:0.9375rem}
-.go{width:100%;min-height:3.5rem;font:600 1.125rem "Prompt",sans-serif;border:0;border-radius:16px;background:var(--green);color:#fff;border-bottom:4px solid var(--gold)}
+#speakMsg{color:var(--err);font-size:.875rem;margin:.5rem 0 0;min-height:1.2em}
+.consent{display:flex;gap:.75rem;align-items:flex-start;margin:0 0 1.125rem}
+.consent input{width:1.6rem;height:1.6rem;flex:none;margin-top:.2rem;accent-color:var(--green)}
+.consent label{font-size:.9375rem}
+.go{width:100%;min-height:3.5rem;padding:.5rem 1rem;font:600 1.125rem/1.3 "Prompt",sans-serif;border:0;border-radius:1rem;background:var(--green);color:#fff;border-bottom:4px solid var(--gold)}
 .go:disabled{background:#a9b9a8;border-bottom-color:#d6d0b5}
 .go.ghost{background:transparent;color:var(--green);border:2px solid var(--green)}
-#msg{color:var(--err);margin:12px 0 0;min-height:1.6em;font-size:0.9375rem}
+#msg{color:var(--err);margin:.75rem 0 0;min-height:1.6em;font-size:.9375rem}
 .hidden{display:none!important}
 #done{text-align:center}
-#done .badge{width:64px;height:64px;margin:0 auto 10px;border-radius:50%;background:var(--green);display:grid;place-items:center}
-#done .badge svg{width:36px;height:36px;stroke:#fff}
-#doneNote{font-size:0.9375rem;color:#6b7a5e}
+#done .badge{width:4rem;height:4rem;margin:0 auto .625rem;border-radius:50%;background:var(--green);display:grid;place-items:center}
+#done .badge svg{width:2.25rem;height:2.25rem;stroke:#fff}
+#doneNote{font-size:.9375rem;color:#6b7a5e}
 #deptBox{text-align:left;border:2px solid var(--gold);background:var(--goldsoft)}
-#deptBox p{margin:0 0 10px}
-#scan{position:fixed;inset:0;height:100dvh;background:rgba(20,40,25,.92);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;color:#fff;text-align:center}
+#deptBox p{margin:0 0 .625rem}
+#scan{position:fixed;inset:0;height:100dvh;background:rgba(20,40,25,.92);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1.25rem;color:#fff;text-align:center}
 #scan video{width:100%;max-width:420px;max-height:55vh;aspect-ratio:4/3;object-fit:cover;border-radius:20px;border:3px solid var(--gold);background:#000}
-#scan button{height:48px;padding:0 28px;border:0;border-radius:14px;background:var(--cream);color:var(--green);font:500 1.0625rem "Prompt",sans-serif}
-@media (max-width:360px){body{font-size:1rem}.card{padding:16px 14px}.hint{display:block}}
-@media (min-width:700px){main{margin-top:-28px}.card{padding:26px}}
-@media (orientation:landscape) and (max-height:480px){.top{padding-bottom:40px}}
+#scan button{min-height:48px;padding:0 1.75rem;border:0;border-radius:14px;background:var(--cream);color:var(--green);font:500 1.0625rem "Prompt",sans-serif}
+/* จอเล็ก หรือขยายตัวอักษรมาก: ลดขอบให้เหลือที่สำหรับข้อความ */
+@media (max-width:400px){main{padding-left:max(.625rem,env(safe-area-inset-left));padding-right:max(.625rem,env(safe-area-inset-right))}.card{padding:1rem .75rem}.pdpa{padding:.75rem .625rem}.hint{display:block}}
+@media (min-width:700px){.card{padding:1.625rem}}
+@media (orientation:landscape) and (max-height:480px){.top{padding-bottom:2.5rem}}
 </style>
 </head>
 <body>
@@ -84,9 +88,13 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
 
 <header class="top">
   <div class="top-in">
-    <div class="logo"><svg class="i"><use href="#eye"/></svg></div>
-    <div><h1>แผนกจักษุ</h1><p>ลงทะเบียนสำหรับผู้ป่วยฉีดยาเข้าวุ้นตา</p></div>
-    <div class="zoom" role="group" aria-label="ขนาดตัวอักษร"><button type="button" id="zm" aria-label="ลดขนาดตัวอักษร"><span style="font-size:14px">ก</span>−</button><button type="button" id="zp" aria-label="เพิ่มขนาดตัวอักษร"><span style="font-size:22px">ก</span>+</button></div>
+    <div class="brand"><div class="logo"><svg class="i"><use href="#eye"/></svg></div>
+    <div><h1>แผนกจักษุ</h1><p>ลงทะเบียนสำหรับผู้ป่วยฉีดยาเข้าวุ้นตา</p></div></div>
+    <div class="zoom" role="group" aria-label="ขนาดตัวอักษร">
+      <button type="button" id="zm" aria-label="ลดขนาดตัวอักษร"><span style="font-size:14px">ก</span>−</button>
+      <button type="button" id="zr" aria-label="ขนาดตัวอักษรปกติ">ปกติ</button>
+      <button type="button" id="zp" aria-label="เพิ่มขนาดตัวอักษร"><span style="font-size:22px">ก</span>+</button>
+    </div>
   </div>
 </header>
 
@@ -205,17 +213,21 @@ $('mic').addEventListener('click', () => {
 });
 
 /* ---- ขนาดตัวอักษร ---- */
-const ZS = [1, 1.2, 1.4, 1.65];
+// ปกติ + ใหญ่ขึ้นอีก 5 ระดับ (สูงสุด 2 เท่า) ปรับตัวเลขได้ เช่นเพิ่ม 2.5
+const ZS = [1, 1.2, 1.4, 1.6, 1.8, 2];
 let zi = 0;
 try { zi = Math.min(ZS.length - 1, Math.max(0, +localStorage.getItem('zi') || 0)); } catch (_) {}
 function applyZ() {
   document.documentElement.style.setProperty('--z', ZS[zi]);
   $('zm').disabled = zi === 0;
   $('zp').disabled = zi === ZS.length - 1;
+  $('zr').textContent = zi === 0 ? 'ปกติ' : 'ระดับ ' + zi;
+  $('zr').setAttribute('aria-label', zi === 0 ? 'ขนาดปกติ' : 'ขนาดระดับ ' + zi + ' กดเพื่อกลับขนาดปกติ');
   try { localStorage.setItem('zi', zi); } catch (_) {}
 }
 $('zm').addEventListener('click', () => { zi--; applyZ(); });
 $('zp').addEventListener('click', () => { zi++; applyZ(); });
+$('zr').addEventListener('click', () => { zi = 0; applyZ(); });
 applyZ();
 
 /* ---- เสียงอ่าน PDPA ---- */
