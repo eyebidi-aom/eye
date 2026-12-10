@@ -382,8 +382,8 @@ const WEL = {
   tips: ['ล้างมือให้สะอาดก่อนหยอดยา', 'ไม่ขยี้ตา', 'ระวังน้ำสกปรก ฝุ่น และสระว่ายน้ำตามที่แพทย์แนะนำ', 'ใช้ยาตามที่แพทย์สั่ง', 'มาตามนัดทุกครั้ง'],
 };
 const ORG_NAME = FX.CLINIC + ' ' + FX.HOSP;
-// เบอร์ 02 ของแผนก แปลงเป็นรูปแบบสากล tel:+66 เพื่อให้กดโทรออกได้เสถียรบน LINE ทั้ง iOS/Android
-const TEL_URI = 'tel:+66' + FX.TEL.replace(/[^0-9]/g, '').replace(/^0/, '');
+// เบอร์ 02 ของแผนก ใช้รูปแบบ tel: ตัวเลขล้วน (LINE รับรูปแบบนี้แน่นอน)
+const TEL_URI = 'tel:' + FX.TEL.replace(/[^0-9]/g, '');
 const TH = { green: '#2F5D3A', cream: '#FBF6E9', gold: '#C9A24B', goldSoft: '#F3E6BD', ink: '#26382B', mut: '#6B7A5E', err: '#B3261E',
   // สีโปร่งแสง (#RRGGBBAA) ให้ลายพื้นครีมเห็นทะลุ
   tintGreen: '#2F5D3A1F', tintGold: '#C9A24B38', tintRed: '#B3261E1A', tintWhite: '#FFFFFFB3' };
