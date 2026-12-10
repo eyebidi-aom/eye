@@ -50,12 +50,15 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
 .consent label{font-size:0.9375rem}
 .go{width:100%;min-height:3.5rem;font:600 1.125rem "Prompt",sans-serif;border:0;border-radius:16px;background:var(--green);color:#fff;border-bottom:4px solid var(--gold)}
 .go:disabled{background:#a9b9a8;border-bottom-color:#d6d0b5}
+.go.ghost{background:transparent;color:var(--green);border:2px solid var(--green)}
 #msg{color:var(--err);margin:12px 0 0;min-height:1.6em;font-size:0.9375rem}
 .hidden{display:none!important}
 #done{text-align:center}
 #done .badge{width:64px;height:64px;margin:0 auto 10px;border-radius:50%;background:var(--green);display:grid;place-items:center}
 #done .badge svg{width:36px;height:36px;stroke:#fff}
 #doneNote{font-size:0.9375rem;color:#6b7a5e}
+#deptBox{text-align:left;border:2px solid var(--gold);background:var(--goldsoft)}
+#deptBox p{margin:0 0 10px}
 #scan{position:fixed;inset:0;height:100dvh;background:rgba(20,40,25,.92);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;color:#fff;text-align:center}
 #scan video{width:100%;max-width:420px;max-height:55vh;aspect-ratio:4/3;object-fit:cover;border-radius:20px;border:3px solid var(--gold);background:#000}
 #scan button{height:48px;padding:0 28px;border:0;border-radius:14px;background:var(--cream);color:var(--green);font:500 1.0625rem "Prompt",sans-serif}
@@ -112,7 +115,7 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
       <ul id="pdpaText">
         <li><b>ผู้ควบคุมข้อมูล:</b> สถาบันบำราศนราดูร (แผนกจักษุ) 38 ซอยติวานนท์ 14 ถนนติวานนท์ ตำบลตลาดขวัญ อำเภอเมืองนนทบุรี จังหวัดนนทบุรี 11000</li>
         <li><b>ข้อมูลที่เก็บ:</b> ชื่อ-สกุล, เลขประจำตัวผู้ป่วย (HN), เบอร์โทร (ถ้ากรอก), รหัสผู้ใช้ LINE (LINE User ID), ชื่อที่แสดงใน LINE, รูปโปรไฟล์ LINE และวัน-เวลาที่ให้ความยินยอม</li>
-        <li><b>วัตถุประสงค์:</b> ส่งข้อความแจ้งเตือนนัดฉีดยาตาล่วงหน้า และให้เจ้าหน้าที่แผนกจักษุที่ได้รับมอบหมายตรวจสอบ/ติดตามการมาตามนัด โดยใช้ชื่อและรูปโปรไฟล์ LINE ช่วยให้เจ้าหน้าที่ระบุตัวผู้ป่วยในแชตได้ถูกต้อง</li>
+        <li><b>วัตถุประสงค์:</b> ส่งข้อความแจ้งเตือนนัดฉีดยาตาล่วงหน้า และให้เจ้าหน้าที่แผนกจักษุที่ได้รับมอบหมายตรวจสอบ/ติดตามการมาตามนัด โดยใช้ชื่อและรูปโปรไฟล์ LINE ช่วยให้เจ้าหน้าที่ระบุตัวผู้ป่วยในแชตได้ถูกต้อง และใช้ติดต่อหรือโทรกลับทาง LINE ของแผนกจักษุเมื่อจำเป็น ในกรณีที่ท่านเพิ่มเพื่อนไว้</li>
         <li><b>ข้อมูลอ่อนไหว:</b> HN ที่เชื่อมโยงกับการรักษาถือเป็นข้อมูลสุขภาพ เราจึงขอความยินยอมโดยชัดแจ้งจากท่านก่อนเก็บและใช้ข้อมูล</li>
         <li><b>ผู้ที่เข้าถึงข้อมูล:</b> เจ้าหน้าที่แผนกจักษุที่ได้รับมอบหมายเท่านั้น และผู้ให้บริการ LINE กับ Google ในฐานะผู้ประมวลผลข้อมูล ซึ่งอาจจัดเก็บข้อมูลในต่างประเทศ</li>
         <li><b>ระยะเวลาเก็บ:</b> จนสิ้นสุดการติดตามการรักษา หรือจนกว่าท่านจะถอนความยินยอม แล้วแต่กรณีใดถึงก่อน [ระบุระยะเวลา]</li>
@@ -136,6 +139,10 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
   <h2 style="margin:0 0 6px">ลงทะเบียนเรียบร้อยแล้ว</h2>
   <p>ท่านจะได้รับข้อความเตือนทางไลน์ในวันก่อนนัด หากต้องการแก้ไขหรือยกเลิก กรุณาแจ้งเจ้าหน้าที่แผนกจักษุ</p>
   <p id="doneNote"></p>
+  <div id="deptBox" class="pdpa hidden">
+    <p><b>ขั้นสุดท้าย:</b> เพิ่มเพื่อน LINE ของแผนกจักษุไว้ เพื่อให้เจ้าหน้าที่โทรหาท่านทางไลน์ได้เมื่อจำเป็น</p>
+    <button type="button" class="go" id="deptBtn">เพิ่มเพื่อน LINE แผนกจักษุ</button>
+  </div>
   <button type="button" class="go" id="close">ปิดหน้านี้</button>
 </section>
 </main>
@@ -243,6 +250,17 @@ $('speak').addEventListener('click', () => {
 });
 window.addEventListener('pagehide', stopSpeak);
 
+/* ---- ปุ่มเพิ่มเพื่อน LINE แผนก ---- */
+function showDept(link) {
+  if (!link) return;
+  $('deptBox').classList.remove('hidden');
+  $('close').classList.add('ghost'); // ให้ปุ่มเพิ่มเพื่อนเด่นกว่าปุ่มปิด
+  $('deptBtn').onclick = () => {
+    try { liff.openWindow({ url: link, external: false }); } catch (_) { location.href = link; }
+    $('deptBtn').textContent = 'ขอบคุณค่ะ';
+  };
+}
+
 /* ---- ส่งข้อมูล ---- */
 $('f').addEventListener('submit', async e => {
   e.preventDefault();
@@ -265,6 +283,7 @@ $('f').addEventListener('submit', async e => {
     $('doneNote').textContent = out.welcome
       ? 'ข้อความขอบคุณและคำแนะนำหลังฉีดยาตา ส่งเข้าแชตไลน์ของท่านแล้ว'
       : 'หากยังไม่ได้รับข้อความในแชต กรุณาเพิ่มเพื่อน LINE ของแผนกจักษุ';
+    showDept(out.deptLine);
     stopSpeak();
     $('formView').classList.add('hidden');
     $('done').classList.remove('hidden');
