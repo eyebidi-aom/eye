@@ -124,7 +124,7 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
 
     <label class="t" for="hn">เลข HN <span class="hint">พิมพ์ หรือสแกนบาร์โค้ดบนบัตร</span></label>
     <div class="field"><svg class="i"><use href="#id"/></svg>
-      <input id="hn" type="text" autocomplete="off" autocapitalize="characters" required>
+      <input id="hn" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" required>
       <button type="button" class="act" id="scanBtn" aria-label="สแกนบาร์โค้ด HN"><svg class="i"><use href="#bar"/></svg></button></div>
     <input id="hnPhoto" type="file" accept="image/*" capture="environment" class="hidden">
 
@@ -145,10 +145,9 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
         <li><b>วัตถุประสงค์:</b> ส่งข้อความแจ้งเตือนนัดฉีดยาตาล่วงหน้า และให้เจ้าหน้าที่แผนกจักษุที่ได้รับมอบหมายตรวจสอบ/ติดตามการมาตามนัด โดยใช้ชื่อและรูปโปรไฟล์ LINE ช่วยให้เจ้าหน้าที่ระบุตัวผู้ป่วยในแชตได้ถูกต้อง และใช้ติดต่อหรือโทรกลับทาง LINE ของแผนกจักษุเมื่อจำเป็น ในกรณีที่ท่านเพิ่มเพื่อนไว้</li>
         <li><b>ข้อมูลอ่อนไหว:</b> HN ที่เชื่อมโยงกับการรักษาถือเป็นข้อมูลสุขภาพ เราจึงขอความยินยอมโดยชัดแจ้งจากท่านก่อนเก็บและใช้ข้อมูล</li>
         <li><b>ผู้ที่เข้าถึงข้อมูล:</b> เจ้าหน้าที่แผนกจักษุที่ได้รับมอบหมายเท่านั้น และผู้ให้บริการ LINE กับ Google ในฐานะผู้ประมวลผลข้อมูล ซึ่งอาจจัดเก็บข้อมูลในต่างประเทศ</li>
-        <li><b>ระยะเวลาเก็บ:</b> จนสิ้นสุดการติดตามการรักษา หรือจนกว่าท่านจะถอนความยินยอม แล้วแต่กรณีใดถึงก่อน [ระบุระยะเวลา]</li>
-        <li><b>สิทธิของท่าน:</b> ขอเข้าถึงหรือขอสำเนา แก้ไข ลบ ระงับการใช้ข้อมูล คัดค้าน และถอนความยินยอมได้ทุกเมื่อ โดยแจ้งเจ้าหน้าที่หรือติดต่อตามช่องทางด้านล่าง การถอนความยินยอมไม่กระทบสิทธิการรักษาของท่าน</li>
+        <li><b>ระยะเวลาเก็บ:</b> จนสิ้นสุดการติดตามการรักษา หรือจนกว่าท่านจะถอนความยินยอม แล้วแต่กรณีใดถึงก่อน</li>
+        <li><b>สิทธิของท่าน:</b> ขอเข้าถึงหรือขอสำเนา แก้ไข ลบ ระงับการใช้ข้อมูล คัดค้าน และถอนความยินยอมได้ทุกเมื่อ โดยแจ้งเจ้าหน้าที่แผนกจักษุ การถอนความยินยอมไม่กระทบสิทธิการรักษาของท่าน</li>
         <li><b>หากไม่ให้ความยินยอม:</b> ท่านยังรับการรักษาได้ตามปกติ เพียงแต่จะไม่ได้รับการแจ้งเตือนทางไลน์</li>
-        <li><b>ติดต่อ/ร้องเรียน:</b> เจ้าหน้าที่คุ้มครองข้อมูลส่วนบุคคล [ชื่อ] โทร [เบอร์] หรือร้องเรียนต่อสำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.)</li>
       </ul>
     </section>
 
@@ -218,6 +217,7 @@ liff.init({ liffId: LIFF_ID })
   })
   .catch(() => msg('กรุณาเปิดหน้านี้จากแอป LINE'));
 
+$('hn').addEventListener('input', e => { const v = e.target.value.replace(/\D/g, ''); if (v !== e.target.value) e.target.value = v; }); // รับเฉพาะตัวเลข
 $('consent').addEventListener('change', e => { $('go').disabled = !e.target.checked; });
 $('close').addEventListener('click', () => liff.closeWindow());
 
@@ -263,7 +263,7 @@ async function liveScan() {
     await loadZX();
     reader = newReader();
     await reader.decodeFromConstraints({ video: { facingMode: 'environment' } }, 'cam', res => {
-      if (res) { $('hn').value = res.getText().replace(/\s+/g, ''); closeScan(); }
+      if (res) { $('hn').value = res.getText().replace(/\D/g, ''); closeScan(); }
     });
   } catch (e) {
     closeScan(); usePhoto = true; showExt();
@@ -284,7 +284,7 @@ $('hnPhoto').addEventListener('change', async e => {
     c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
     const res = await newReader().decodeFromImageUrl(c.toDataURL('image/jpeg', .92));
-    $('hn').value = res.getText().replace(/\s+/g, '');
+    $('hn').value = res.getText().replace(/\D/g, '');
     msg('อ่าน HN ได้แล้ว กรุณาตรวจสอบตัวเลขอีกครั้ง');
   } catch (err) {
     msg('อ่านบาร์โค้ดไม่ได้ ลองถ่ายใหม่ให้บาร์โค้ดเต็มภาพและชัด หรือพิมพ์ HN เอง');
@@ -472,8 +472,9 @@ function welcomeFlex(first, hn, pic, deptLine) {
     fx.head('✨', 'คำแนะนำการดูแลตัวเอง'),
     fx.panel(fx.bullets(WEL.tips, TH.gold), TH.tintGold),
     fx.line(),
-    { type: 'image', url: FX.VIDEO_PREVIEW, size: 'full', aspectRatio: '16:9', aspectMode: 'cover', cornerRadius: '12px', margin: 'md',
-      action: { type: 'uri', label: 'ดูวิดีโอ', uri: FX.VIDEO_LINK } },
+    { type: 'box', layout: 'vertical', cornerRadius: '12px', margin: 'md', contents: [
+      { type: 'image', url: FX.VIDEO_PREVIEW, size: 'full', aspectRatio: '16:9', aspectMode: 'cover',
+        action: { type: 'uri', label: 'ดูวิดีโอ', uri: FX.VIDEO_LINK } } ] },
     fx.btn('▶ ดูวิดีโอการปฏิบัติตัว', FX.VIDEO_LINK, 'green'),
   ];
   if (deptLine) body.push(fx.btn('เพิ่มเพื่อน LINE แผนก (ไว้โทรหา)', deptLine, 'ghost'));
@@ -502,7 +503,7 @@ $('f').addEventListener('submit', async e => {
   msg('');
   const name = $('name').value.trim(), hn = $('hn').value.trim(), tel = $('tel').value.trim();
   if (name.length < 3) return msg('กรุณากรอกชื่อ-สกุล');
-  if (!/^[0-9A-Za-z\/\-]{3,15}$/.test(hn)) return msg('HN ไม่ถูกต้อง ใช้ตัวเลข/ตัวอักษร 3-15 ตัว');
+  if (!/^[0-9]{3,15}$/.test(hn)) return msg('HN ไม่ถูกต้อง ใช้ตัวเลข 3-15 หลัก');
   if (!tokenOk()) return relogin();
   $('go').disabled = true;
   $('go').textContent = 'กำลังบันทึก...';
