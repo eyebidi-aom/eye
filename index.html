@@ -371,11 +371,11 @@ function showDept(link) {
   };
 }
 
-/* ---- Flex ขอบคุณ (ธีมกรมท่า-ทอง) ----
+/* ---- Flex ขอบคุณ (ธีมครีม-เขียว-ทอง) ----
    ส่งเข้าแชตในนามคนไข้ด้วย liff.sendMessages (ฟรี ไม่ใช้โควตา OA และไม่ต้องพึ่ง webhook)
    ต้องเปิดหน้านี้จากแชตใน LINE และเปิด scope chat_message.write ใน LIFF */
 const FX = { CLINIC: 'แผนกจักษุ', HOSP: 'สถาบันบำราศนราดูร', TEL: '02-590-3638',
-  VIDEO_LINK: 'https://youtu.be/m6dQzOQpOdI', VIDEO_PREVIEW: 'https://i.ytimg.com/vi/m6dQzOQpOdI/hqdefault.jpg' };
+  VIDEO_LINK: 'https://youtu.be/BUT8q6aafag', VIDEO_PREVIEW: 'https://i.ytimg.com/vi/BUT8q6aafag/hqdefault.jpg' };
 const WEL = {
   thanks: 'ขอบคุณสำหรับการลงทะเบียน เพื่อให้เราได้ติดตามอาการของคุณอย่างใกล้ชิด และให้คุณได้รับการรักษาครบถ้วนตามแผนการรักษา ขอขอบพระคุณที่ให้พวกเราได้ดูแลสุขภาพตาของคุณค่ะ',
   mild: ['เคืองตาหรือระคายเคืองเล็กน้อย', 'ตาแดงเล็กน้อยบริเวณที่ฉีด', 'เห็นจุดหรือเงาลอยชั่วคราว'],
@@ -383,7 +383,8 @@ const WEL = {
   tips: ['ล้างมือให้สะอาดก่อนหยอดยา', 'ไม่ขยี้ตา', 'ระวังน้ำสกปรก ฝุ่น และสระว่ายน้ำตามที่แพทย์แนะนำ', 'ใช้ยาตามที่แพทย์สั่ง', 'มาตามนัดทุกครั้ง'],
 };
 const ORG_NAME = FX.CLINIC + ' ' + FX.HOSP;
-const TEL_URI = 'tel:' + FX.TEL.replace(/[^0-9]/g, '');
+// เบอร์ 02 ของแผนก แปลงเป็นรูปแบบสากล tel:+66 เพื่อให้กดโทรออกได้เสถียรบน LINE ทั้ง iOS/Android
+const TEL_URI = 'tel:+66' + FX.TEL.replace(/[^0-9]/g, '').replace(/^0/, '');
 const TH = { green: '#2F5D3A', cream: '#FBF6E9', gold: '#C9A24B', goldSoft: '#F3E6BD', ink: '#26382B', mut: '#6B7A5E', err: '#B3261E',
   // สีโปร่งแสง (#RRGGBBAA) ให้ลายพื้นครีมเห็นทะลุ
   tintGreen: '#2F5D3A1F', tintGold: '#C9A24B38', tintRed: '#B3261E1A', tintWhite: '#FFFFFFB3' };
@@ -395,7 +396,7 @@ const fx = {
       { type: 'text', text: sub, color: TH.goldSoft, size: 'xs', wrap: true },
     ],
   }),
-  // แถบคนไข้: รูปโปรไฟล์วงกลม + ชื่อต้น + HN
+  // แถบคนไข้: รูปโปรไฟล์วงกลม + ชื่อต้น + HN (ไว้ยืนยันว่าไม่ผิดคน)
   who: (first, hn, pic) => ({
     type: 'box', layout: 'horizontal', spacing: 'md', alignItems: 'center', backgroundColor: TH.tintWhite,
     cornerRadius: '40px', paddingAll: '8px', borderWidth: '1px', borderColor: TH.gold,
@@ -474,11 +475,10 @@ function welcomeFlex(first, hn, pic, deptLine) {
     fx.head('✨', 'คำแนะนำการดูแลตัวเอง'),
     fx.panel(fx.bullets(WEL.tips, TH.gold), TH.tintGold),
     fx.line(),
-    fx.head('🎬', 'วิดีโอการปฏิบัติตัว'),
-    fx.text('สำหรับผู้ป่วยฉีดยาเข้าวุ้นตา', { color: TH.mut, size: 'xs' }),
+    // วิดีโออยู่ท้ายการ์ดที่เดียว (ไม่มีหัวข้อซ้ำ)
     { type: 'image', url: FX.VIDEO_PREVIEW, size: 'full', aspectRatio: '16:9', aspectMode: 'cover', cornerRadius: '12px', margin: 'md',
       action: { type: 'uri', label: 'ดูวิดีโอ', uri: FX.VIDEO_LINK } },
-    fx.btn('▶ ดูวิดีโอ', FX.VIDEO_LINK, 'green'),
+    fx.btn('▶ ดูวิดีโอการปฏิบัติตัว', FX.VIDEO_LINK, 'green'),
   ];
   if (deptLine) body.push(fx.btn('เพิ่มเพื่อน LINE แผนก (ไว้โทรหา)', deptLine, 'ghost'));
   return {
