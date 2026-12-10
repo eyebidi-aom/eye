@@ -376,7 +376,7 @@ function showDept(link) {
 const FX = { CLINIC: 'แผนกจักษุ', HOSP: 'สถาบันบำราศนราดูร', TEL: '02-590-3638',
   VIDEO_LINK: 'https://youtu.be/BUT8q6aafag', VIDEO_PREVIEW: 'https://i.ytimg.com/vi/BUT8q6aafag/hqdefault.jpg' };
 const WEL = {
-  thanks: 'ขอบคุณสำหรับการลงทะเบียน เพื่อให้เราได้ติดตามอาการของคุณอย่างใกล้ชิด และให้คุณได้รับการรักษาครบถ้วนตามแผนการรักษา ขอขอบพระคุณที่ให้พวกเราได้ดูแลสุขภาพตาของคุณค่ะ',
+  thanks: 'ขอบพระคุณสำหรับการลงทะเบียน เพื่อให้เจ้าหน้าที่ได้ติดตามอาการของคุณอย่างใกล้ชิด ขอบพระคุณที่ให้ทีมจักษุได้ดูแลสุขภาพดวงตาของคุณค่ะ',
   mild: ['เคืองตาหรือระคายเคืองเล็กน้อย', 'ตาแดงเล็กน้อยบริเวณที่ฉีด', 'เห็นจุดหรือเงาลอยชั่วคราว'],
   urgent: ['ปวดตามากขึ้น', 'ตามัวลง หรือการมองเห็นเปลี่ยนไป', 'ตาแดงมากขึ้น ไม่ดีขึ้น', 'กลัวแสง น้ำตาไหลมาก', 'มีขี้ตาข้นหรือหนอง'],
   tips: ['ล้างมือให้สะอาดก่อนหยอดยา', 'ไม่ขยี้ตา', 'ระวังน้ำสกปรก ฝุ่น และสระว่ายน้ำตามที่แพทย์แนะนำ', 'ใช้ยาตามที่แพทย์สั่ง', 'มาตามนัดทุกครั้ง'],
@@ -462,7 +462,8 @@ function welcomeFlex(first, hn, pic, deptLine) {
   const picOk = /^https:\/\/profile\.line-scdn\.net\//.test(pic || '') ? pic : '';
   const body = [
     fx.who(first, hn, picOk),
-    fx.panel([fx.text('💚 ขอบคุณสำหรับการลงทะเบียนค่ะ', { size: 'md', weight: 'bold', color: TH.green, align: 'center' })], TH.tintGreen),
+    fx.panel([fx.text(WEL.thanks)], TH.tintGreen),
+    fx.sign(),
     fx.line(),
     fx.head('🩺', 'สังเกตอาการหลังฉีดยาตา'),
     fx.panel([fx.text('🌿 พบได้ และมักดีขึ้นเอง', { weight: 'bold', color: TH.green })].concat(fx.bullets(WEL.mild, TH.green)), TH.tintGreen),
@@ -492,7 +493,8 @@ function welcomeFlexShort(first, hn, pic) {
     altText: 'ขอบคุณสำหรับการลงทะเบียนค่ะ',
     contents: fx.bubble(fx.header(FX.CLINIC, 'ลงทะเบียนเรียบร้อยแล้ว'), [
       fx.who(first, hn, picOk),
-      fx.panel([fx.text('💚 ขอบคุณสำหรับการลงทะเบียนค่ะ', { size: 'md', weight: 'bold', color: TH.green, align: 'center' })], TH.tintGreen),
+      fx.panel([fx.text(WEL.thanks)], TH.tintGreen),
+      fx.sign(),
     ]),
   };
 }
