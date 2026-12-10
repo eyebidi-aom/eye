@@ -118,10 +118,9 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
     <div class="fields">
     <div id="me" class="me hidden"><img id="meImg" alt=""><span id="meName"></span></div>
 
-    <label class="t" for="name">ชื่อ-สกุล <span class="hint">พิมพ์ หรือกดไมค์เพื่อพูด</span></label>
+    <label class="t" for="name">ชื่อ-สกุล</label>
     <div class="field"><svg class="i"><use href="#user"/></svg>
-      <input id="name" type="text" autocomplete="name" required>
-      <button type="button" class="act" id="mic" aria-label="พิมพ์ด้วยเสียง"><svg class="i"><use href="#mic"/></svg></button></div>
+      <input id="name" class="nb" type="text" autocomplete="name" required></div>
 
     <label class="t" for="hn">เลข HN <span class="hint">พิมพ์ หรือสแกนบาร์โค้ดบนบัตร</span></label>
     <div class="field"><svg class="i"><use href="#id"/></svg>
@@ -132,7 +131,7 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
     <label class="t" for="tel">เบอร์โทร <span class="hint">ไม่บังคับ</span></label>
     <div class="field"><svg class="i"><use href="#phone"/></svg>
       <input id="tel" class="nb" type="tel" autocomplete="tel"></div>
-    <button type="button" class="speak hidden" id="extBtn" style="margin:0 0 16px">เปิดใน Chrome / Safari เพื่อใช้ไมค์และกล้อง</button>
+    <button type="button" class="speak hidden" id="extBtn" style="margin:0 0 16px">เปิดใน Chrome / Safari เพื่อสแกนบาร์โค้ด</button>
 
     </div>
 
@@ -293,25 +292,6 @@ $('hnPhoto').addEventListener('change', async e => {
   }
 });
 
-/* ---- พิมพ์ชื่อด้วยเสียง ----
-   แอป LINE ไม่รองรับการฟังเสียงในหน้าเว็บ จึงแนะนำให้ใช้ปุ่มไมค์บนคีย์บอร์ดของมือถือแทน (ใช้ได้ทุกเครื่อง) */
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-const KB_TIP = 'แอป LINE ไม่รองรับไมค์ในหน้าเว็บ: แตะปุ่มไมค์ 🎤 บนคีย์บอร์ดแล้วพูดชื่อได้เลย หรือกดปุ่ม "เปิดใน Chrome / Safari"';
-function useKeyboardMic() { $('name').focus(); msg(KB_TIP); showExt(); }
-if (!SR || inLine()) document.querySelector('label[for=name] .hint').textContent = 'พิมพ์ หรือแตะไมค์บนคีย์บอร์ดเพื่อพูด';
-$('mic').addEventListener('click', () => {
-  if (!SR || inLine()) return useKeyboardMic();
-  msg('');
-  const r = new SR();
-  r.lang = 'th-TH';
-  r.interimResults = false;
-  $('mic').classList.add('on');
-  r.onresult = e => { $('name').value = e.results[0][0].transcript.trim(); msg('กรุณาตรวจชื่อ-สกุลอีกครั้ง'); };
-  r.onerror = e => { /not-allowed|service-not-allowed|audio-capture/.test(e.error) ? useKeyboardMic() : msg('ฟังเสียงไม่สำเร็จ ลองใหม่หรือพิมพ์เอง'); };
-  r.onend = () => $('mic').classList.remove('on');
-  try { r.start(); } catch (_) { $('mic').classList.remove('on'); useKeyboardMic(); }
-});
-
 /* ---- ขนาดตัวอักษร ---- */
 // ปกติ + ใหญ่ขึ้นอีก 5 ระดับ (สูงสุด 2 เท่า) ปรับตัวเลขได้ เช่นเพิ่ม 2.5
 const ZS = [1, 1.2, 1.4, 1.6, 1.8, 2];
@@ -391,6 +371,119 @@ function showDept(link) {
   };
 }
 
+/* ---- Flex ขอบคุณ (ธีมกรมท่า-ทอง) ----
+   ส่งเข้าแชตในนามคนไข้ด้วย liff.sendMessages (ฟรี ไม่ใช้โควตา OA และไม่ต้องพึ่ง webhook)
+   ต้องเปิดหน้านี้จากแชตใน LINE และเปิด scope chat_message.write ใน LIFF */
+const FX = { CLINIC: 'แผนกจักษุ', HOSP: 'สถาบันบำราศนราดูร', TEL: '02-590-3638',
+  VIDEO_LINK: 'https://youtu.be/m6dQzOQpOdI', VIDEO_PREVIEW: 'https://i.ytimg.com/vi/m6dQzOQpOdI/hqdefault.jpg' };
+const WEL = {
+  thanks: 'ขอบคุณสำหรับการลงทะเบียน เพื่อให้เราได้ติดตามอาการของคุณอย่างใกล้ชิด และให้คุณได้รับการรักษาครบถ้วนตามแผนการรักษา ขอขอบพระคุณที่ให้พวกเราได้ดูแลสุขภาพตาของคุณค่ะ',
+  mild: ['เคืองตาหรือระคายเคืองเล็กน้อย', 'ตาแดงเล็กน้อยบริเวณที่ฉีด', 'เห็นจุดหรือเงาลอยชั่วคราว'],
+  urgent: ['ปวดตามากขึ้น', 'ตามัวลง หรือการมองเห็นเปลี่ยนไป', 'ตาแดงมากขึ้น ไม่ดีขึ้น', 'กลัวแสง น้ำตาไหลมาก', 'มีขี้ตาข้นหรือหนอง'],
+  tips: ['ล้างมือให้สะอาดก่อนหยอดยา', 'ไม่ขยี้ตา', 'ระวังน้ำสกปรก ฝุ่น และสระว่ายน้ำตามที่แพทย์แนะนำ', 'ใช้ยาตามที่แพทย์สั่ง', 'มาตามนัดทุกครั้ง'],
+};
+const TH = { navy: '#0F1A5C', navy2: '#1B2A78', gold: '#C9A24B', goldSoft: '#F3E6BD', cream: '#FBF6E9', sage: '#E3ECD6', ink: '#26382B', light: '#FFFFFF', mut: '#CFC8A0', green: '#0F1A5C', err: '#B3261E', errSoft: '#F8E3DF' };
+const fx = {
+  header: (title, sub) => ({
+    type: 'box', layout: 'horizontal', spacing: 'md', backgroundColor: TH.navy, paddingAll: '16px', alignItems: 'center',
+    contents: [
+      { type: 'box', layout: 'vertical', width: '38px', height: '38px', cornerRadius: '10px', backgroundColor: TH.gold,
+        justifyContent: 'center', alignItems: 'center', flex: 0, contents: [{ type: 'text', text: '👁', size: 'lg', align: 'center' }] },
+      { type: 'box', layout: 'vertical', flex: 1, contents: [
+        { type: 'text', text: title, color: '#FFFFFF', weight: 'bold', size: 'md', wrap: true },
+        { type: 'text', text: sub, color: TH.goldSoft, size: 'xs', wrap: true },
+      ] },
+    ],
+  }),
+  who: (first, hn, pic) => ({
+    type: 'box', layout: 'horizontal', spacing: 'md', alignItems: 'center', backgroundColor: TH.navy2,
+    cornerRadius: '40px', paddingAll: '8px', borderWidth: '1px', borderColor: TH.gold,
+    contents: [
+      { type: 'box', layout: 'vertical', width: '60px', height: '60px', cornerRadius: '30px', borderWidth: '2px', borderColor: TH.gold,
+        backgroundColor: TH.sage, flex: 0, justifyContent: 'center', alignItems: 'center',
+        contents: [pic ? { type: 'image', url: pic, size: 'full', aspectMode: 'cover', aspectRatio: '1:1' }
+                       : { type: 'text', text: '👤', size: 'xl', align: 'center' }] },
+      { type: 'box', layout: 'vertical', flex: 1, contents: [
+        { type: 'text', text: 'PATIENT · ผู้ลงทะเบียน', size: 'xxs', color: TH.gold },
+        { type: 'text', text: 'คุณ' + first, weight: 'bold', size: 'lg', color: '#FFFFFF', wrap: true },
+        { type: 'text', text: 'HN ' + (hn || '-'), size: 'sm', color: TH.mut },
+      ] },
+    ],
+  }),
+  title: (t, color) => ({ type: 'text', text: t, weight: 'bold', size: 'lg', color: color || TH.gold, wrap: true }),
+  text: (t, o) => Object.assign({ type: 'text', text: t, size: 'sm', color: TH.light, wrap: true }, o || {}),
+  line: () => ({ type: 'separator', color: TH.gold, margin: 'md' }),
+  bullets: (items, color) => items.map(t => ({
+    type: 'box', layout: 'baseline', spacing: 'sm',
+    contents: [{ type: 'text', text: '●', size: 'xxs', flex: 0, color: color }, { type: 'text', text: t, size: 'sm', color: TH.ink, wrap: true, flex: 1 }],
+  })),
+  panel: (contents, bg) => ({
+    type: 'box', layout: 'vertical', spacing: 'sm', backgroundColor: bg || TH.cream, cornerRadius: '14px', paddingAll: '14px', margin: 'md',
+    contents: contents.map(c => (c.type === 'text' && c.color === TH.light) ? Object.assign({}, c, { color: TH.ink }) : c),
+  }),
+  btn: (label, uri, alt) => ({
+    type: 'box', layout: 'vertical', cornerRadius: '12px', paddingAll: '12px', margin: 'sm',
+    backgroundColor: alt ? TH.navy : TH.gold, borderWidth: alt ? '1px' : '0px', borderColor: TH.gold,
+    action: { type: 'uri', label: label.slice(0, 20), uri: uri },
+    contents: [{ type: 'text', text: label, align: 'center', weight: 'bold', size: 'sm', color: alt ? TH.gold : TH.navy, wrap: true }],
+  }),
+  sign: () => fx.panel([
+    fx.text('ด้วยความห่วงใย', { size: 'xs', color: '#6B7A5E' }),
+    fx.text(FX.CLINIC + ' ' + FX.HOSP, { weight: 'bold', color: TH.green }),
+  ]),
+  bubble: (header, body, buttons, hero) => {
+    const b = {
+      type: 'bubble', size: 'mega',
+      styles: { header: { backgroundColor: TH.navy }, body: { backgroundColor: TH.navy }, footer: { backgroundColor: TH.navy } },
+      header: header,
+      body: { type: 'box', layout: 'vertical', paddingAll: '12px', contents: [
+        { type: 'box', layout: 'vertical', spacing: 'sm', paddingAll: '14px', borderWidth: '2px', borderColor: TH.gold, cornerRadius: '16px', contents: body },
+      ] },
+    };
+    if (hero) b.hero = hero;
+    if (buttons && buttons.length) b.footer = { type: 'box', layout: 'vertical', spacing: 'sm', paddingAll: '14px', paddingTop: '0px', contents: buttons };
+    return b;
+  },
+};
+// ชื่อต้นอย่างเดียว ไม่เอานามสกุล และตัดคำนำหน้า
+function firstName(full) {
+  const s = String(full || '').trim();
+  return s.replace(/^(นางสาว|นาง|นาย|น\.ส\.|เด็กชาย|เด็กหญิง|ด\.ช\.|ด\.ญ\.|คุณ)\s*/, '').split(/\s+/)[0] || s.split(/\s+/)[0];
+}
+function welcomeFlex(first, hn, pic, deptLine) {
+  const telUri = 'tel:' + FX.TEL.replace(/[^0-9]/g, '');
+  const picOk = /^https:\/\/profile\.line-scdn\.net\//.test(pic || '') ? pic : '';
+  const b1Btns = [fx.btn('▶ ดูวิดีโอการปฏิบัติตัว', FX.VIDEO_LINK)];
+  if (deptLine) b1Btns.push(fx.btn('เพิ่มเพื่อน LINE แผนก (ไว้โทรหา)', deptLine, true));
+  const b1 = fx.bubble(fx.header(FX.CLINIC, 'ลงทะเบียนเรียบร้อยแล้ว'), [
+    fx.who(first, hn, picOk),
+    fx.title('ขอบคุณค่ะ'),
+    fx.line(),
+    fx.text(WEL.thanks, { margin: 'md' }),
+    fx.sign(),
+    fx.text('เลื่อนไปทางขวาเพื่อดูคำแนะนำ 👉', { size: 'xs', color: TH.mut, margin: 'md' }),
+  ], b1Btns);
+  const b2 = fx.bubble(fx.header('สังเกตอาการหลังฉีดยาตา', 'อาการที่พบได้ และอาการที่ต้องรีบมา'), [
+    fx.panel([fx.text('พบได้ และมักดีขึ้นเอง', { weight: 'bold', color: TH.green })].concat(fx.bullets(WEL.mild, TH.green)), TH.sage),
+    fx.panel([fx.text('รีบมาพบแพทย์ทันทีหากมี', { weight: 'bold', color: TH.err })].concat(fx.bullets(WEL.urgent, TH.err)), TH.errSoft),
+  ], [fx.btn('โทรหาแผนก', telUri)]);
+  const b3 = fx.bubble(fx.header('คำแนะนำการดูแลตัวเอง', 'สำหรับผู้ป่วยฉีดยาเข้าวุ้นตา'), [
+    fx.panel(fx.bullets(WEL.tips, TH.gold), TH.goldSoft),
+  ]);
+  const b4 = fx.bubble(fx.header('วิดีโอการปฏิบัติตัว', 'ดูซ้ำได้ทุกเมื่อ'), [
+    fx.title('สำหรับผู้ป่วยฉีดยาเข้าวุ้นตา'),
+    fx.text('แตะที่รูปหรือปุ่มด้านล่างเพื่อเปิดวิดีโอ', { color: TH.mut }),
+  ], [fx.btn('▶ ดูวิดีโอ', FX.VIDEO_LINK)], {
+    type: 'image', url: FX.VIDEO_PREVIEW, size: 'full', aspectRatio: '16:9', aspectMode: 'cover',
+    action: { type: 'uri', label: 'ดูวิดีโอ', uri: FX.VIDEO_LINK },
+  });
+  return {
+    type: 'flex',
+    altText: 'ขอบคุณสำหรับการลงทะเบียน ' + FX.CLINIC + ' ' + FX.HOSP,
+    contents: { type: 'carousel', contents: [b1, b2, b3, b4] },
+  };
+}
+
 /* ---- ส่งข้อมูล ---- */
 $('f').addEventListener('submit', async e => {
   e.preventDefault();
@@ -412,26 +505,29 @@ $('f').addEventListener('submit', async e => {
     const out = await res.json();
     if (!out.ok) throw new Error(out.error);
     stopSpeak();
-    // ส่งข้อความเข้าแชตในนามคนไข้ (ฟรี) -> LINE OA ตอบกลับด้วย Flex ขอบคุณ (ฟรี) แล้วปิดหน้านี้อัตโนมัติ
-    let sent = false;
+    // ส่ง Flex ขอบคุณเข้าแชตในนามคนไข้ (ฟรี) แล้วปิดหน้านี้เองโดยไม่ถาม
+    let sent = false, sendErr = '';
     const inClient = liff.isInClient();
-    try {
-      if (inClient) {
-        await liff.sendMessages([{ type: 'text', text: '✅ ลงทะเบียนเรียบร้อยแล้ว HN ' + hn }]);
+    if (inClient) {
+      try {
+        await liff.sendMessages([welcomeFlex(firstName(name), hn, pictureUrl, out.deptLine)]);
         sent = true;
-      }
-    } catch (_) {}
+      } catch (err) { console.error('sendMessages', err); sendErr = (err && (err.code || err.message)) || ''; }
+    }
     $('formView').classList.add('hidden');
     $('done').classList.remove('hidden');
-    if (inClient) { // ในไลน์: ปิดเองทันที ไม่ต้องถาม
-      $('doneNote').textContent = sent ? 'กำลังกลับไปที่แชต...' : 'ลงทะเบียนเรียบร้อยแล้ว';
+    if (sent) {
+      $('doneNote').textContent = 'กำลังกลับไปที่แชต...';
       setTimeout(() => { try { liff.closeWindow(); } catch (_) {} }, 600);
       return;
     }
-    // เปิดนอกไลน์: สั่งปิดหน้าต่างเองไม่ได้ จึงโชว์การ์ดสำเร็จไว้
-    $('doneNote').textContent = out.welcome
-      ? 'ข้อความขอบคุณและคำแนะนำหลังฉีดยาตา ส่งเข้าแชตไลน์ของท่านแล้ว'
-      : 'เปิดลิงก์ลงทะเบียนจากแชต LINE ของแผนกจักษุ เพื่อรับข้อความขอบคุณและคำแนะนำ';
+    if (inClient) { // ส่ง Flex ไม่สำเร็จ: ไม่ปิดหน้า ให้เห็นสาเหตุ
+      $('doneNote').textContent = 'บันทึกข้อมูลแล้ว แต่ส่งข้อความขอบคุณเข้าแชตไม่สำเร็จ (' + sendErr + ') กรุณาแจ้งเจ้าหน้าที่';
+      showDept(out.deptLine);
+      return;
+    }
+    // เปิดนอกไลน์: สั่งปิดหน้าต่างเองไม่ได้ และส่ง Flex เข้าแชตไม่ได้ จึงโชว์การ์ดสำเร็จไว้
+    $('doneNote').textContent = 'เปิดลิงก์ลงทะเบียนจากแชต LINE ของแผนกจักษุ เพื่อรับข้อความขอบคุณและคำแนะนำ';
     showDept(out.deptLine);
   } catch (err) {
     if (/expired|หมดอายุ/i.test(err.message || '')) return relogin();
