@@ -126,6 +126,7 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
     <label class="t" for="tel">เบอร์โทร <span class="hint">ไม่บังคับ</span></label>
     <div class="field"><svg class="i"><use href="#phone"/></svg>
       <input id="tel" class="nb" type="tel" autocomplete="tel"></div>
+    <button type="button" class="speak hidden" id="extBtn" style="margin:0 0 16px">เปิดใน Chrome / Safari เพื่อใช้ไมค์และกล้อง</button>
 
     </div>
 
@@ -182,9 +183,27 @@ const $ = id => document.getElementById(id);
 const msg = t => { $('msg').textContent = t || ''; };
 
 let profile = null;
+// ID token ของ LINE มีอายุจำกัด ถ้าเปิดค้างไว้หรือเคยล็อกอินนานแล้ว token จะหมดอายุ -> ยืนยันตัวตนไม่ผ่าน
+const tokenOk = () => { try { const t = liff.getDecodedIDToken(); return !!(liff.getIDToken() && t && t.exp * 1000 > Date.now() + 120000); } catch (_) { return false; } };
+function relogin() {
+  let last = 0; try { last = +sessionStorage.getItem('relog') || 0; } catch (_) {}
+  if (Date.now() - last < 60000) return msg('ยืนยันตัวตนกับ LINE ไม่สำเร็จ กรุณาปิดหน้านี้แล้วเปิดใหม่จากแชต LINE');
+  try {
+    sessionStorage.setItem('relog', Date.now());
+    sessionStorage.setItem('regDraft', JSON.stringify({ name: $('name').value, hn: $('hn').value, tel: $('tel').value }));
+  } catch (_) {}
+  try { liff.logout(); } catch (_) {}
+  liff.login();
+}
 liff.init({ liffId: LIFF_ID })
   .then(() => {
     if (!liff.isLoggedIn()) return liff.login();
+    if (!liff.getIDToken()) return msg('ระบบยังไม่ได้เปิดสิทธิ์ openid ใน LIFF กรุณาแจ้งเจ้าหน้าที่');
+    if (!tokenOk()) return relogin();
+    try { // คืนค่าที่กรอกไว้ก่อนขอ token ใหม่
+      const d = JSON.parse(sessionStorage.getItem('regDraft') || 'null');
+      if (d) { $('name').value = d.name || ''; $('hn').value = d.hn || ''; $('tel').value = d.tel || ''; sessionStorage.removeItem('regDraft'); }
+    } catch (_) {}
     liff.getProfile().then(p => { profile = p; }).catch(() => {}); // ดึงไว้ก่อน ตอนกดลงทะเบียนจะได้ไม่ต้องรอ
   })
   .catch(() => msg('กรุณาเปิดหน้านี้จากแอป LINE'));
@@ -209,6 +228,11 @@ function newReader() {
   return new ZXing.BrowserMultiFormatReader(h);
 }
 const inLine = () => { try { return liff.isInClient(); } catch (_) { return false; } };
+const PAGE_URL = location.origin + location.pathname;
+const showExt = () => { if (inLine()) $('extBtn').classList.remove('hidden'); };
+$('extBtn').addEventListener('click', () => {
+  try { liff.openWindow({ url: PAGE_URL, external: true }); } catch (_) { location.href = PAGE_URL; }
+});
 function closeScan() {
   try { reader && reader.reset(); } catch (_) {}
   reader = null;
@@ -216,7 +240,7 @@ function closeScan() {
 }
 $('scanBtn').addEventListener('click', () => {
   msg('');
-  if (usePhoto || inLine() || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
+  if (usePhoto || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
     $('hnPhoto').click();           // เปิดกล้องถ่ายรูปของเครื่อง
     loadZX().catch(() => {});        // โหลดไลบรารีระหว่างรอถ่ายรูป
     return;
@@ -232,8 +256,10 @@ async function liveScan() {
       if (res) { $('hn').value = res.getText().replace(/\s+/g, ''); closeScan(); }
     });
   } catch (e) {
-    closeScan(); usePhoto = true;
-    msg('เปิดกล้องสดไม่ได้ กดปุ่มสแกนอีกครั้งเพื่อถ่ายรูปบาร์โค้ดแทน');
+    closeScan(); usePhoto = true; showExt();
+    msg(e && e.name == 'NotAllowedError'
+      ? 'ยังไม่ได้อนุญาตกล้อง: เปิดสิทธิ์กล้องให้แอป LINE ในการตั้งค่าโทรศัพท์ แล้วลองใหม่ หรือกดปุ่ม "เปิดใน Chrome / Safari"'
+      : 'เปิดกล้องในแอป LINE ไม่ได้ กดปุ่ม "เปิดใน Chrome / Safari" เพื่อสแกน หรือกดสแกนอีกครั้งเพื่อถ่ายรูปบาร์โค้ด');
   }
 }
 $('scanClose').addEventListener('click', closeScan);
@@ -258,8 +284,8 @@ $('hnPhoto').addEventListener('change', async e => {
 /* ---- พิมพ์ชื่อด้วยเสียง ----
    แอป LINE ไม่รองรับการฟังเสียงในหน้าเว็บ จึงแนะนำให้ใช้ปุ่มไมค์บนคีย์บอร์ดของมือถือแทน (ใช้ได้ทุกเครื่อง) */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-const KB_TIP = 'แตะปุ่มไมค์ 🎤 บนคีย์บอร์ดของมือถือ แล้วพูดชื่อ-สกุลได้เลย';
-function useKeyboardMic() { $('name').focus(); msg(KB_TIP); }
+const KB_TIP = 'แอป LINE ไม่รองรับไมค์ในหน้าเว็บ: แตะปุ่มไมค์ 🎤 บนคีย์บอร์ดแล้วพูดชื่อได้เลย หรือกดปุ่ม "เปิดใน Chrome / Safari"';
+function useKeyboardMic() { $('name').focus(); msg(KB_TIP); showExt(); }
 if (!SR || inLine()) document.querySelector('label[for=name] .hint').textContent = 'พิมพ์ หรือแตะไมค์บนคีย์บอร์ดเพื่อพูด';
 $('mic').addEventListener('click', () => {
   if (!SR || inLine()) return useKeyboardMic();
@@ -292,8 +318,13 @@ $('zp').addEventListener('click', () => { zi++; applyZ(); });
 $('zr').addEventListener('click', () => { zi = 0; applyZ(); });
 applyZ();
 
-/* ---- เสียงอ่าน PDPA ---- */
+/* ---- เสียงอ่าน PDPA ----
+   แอป LINE ไม่มีเสียงอ่านภาษาไทยในตัว จึงเล่นจาก "ไฟล์เสียง MP3" ที่อัดไว้ครั้งเดียว (เสียงเจ้าหน้าที่ หรือเสียง AI)
+   ถ้ายังไม่มีไฟล์ จะใช้เสียงอ่านของเครื่องแทน (ใช้ได้เฉพาะบางเครื่อง/เบราว์เซอร์) */
+const PDPA_AUDIO = 'pdpa-v1.2.mp3'; // วางไฟล์ชื่อนี้ไว้ในโฟลเดอร์เดียวกับหน้านี้บน GitHub
 const synth = window.speechSynthesis;
+let aud = null, audOk = null;
+fetch(PDPA_AUDIO, { method: 'HEAD', cache: 'no-store' }).then(r => { audOk = r.ok; }).catch(() => { audOk = false; });
 const speakMsg = t => { $('speakMsg').textContent = t || ''; };
 function setSpeak(on) {
   $('speak').classList.toggle('on', on);
@@ -301,14 +332,12 @@ function setSpeak(on) {
   $('speak').querySelector('span').textContent = on ? 'หยุดอ่าน' : 'ฟังเสียงอ่าน';
   $('speak').querySelector('use').setAttribute('href', on ? '#stop' : '#spk');
 }
-function stopSpeak() { try { synth && synth.cancel(); } catch (_) {} setSpeak(false); }
-$('speak').addEventListener('click', () => {
-  speakMsg('');
-  if (!synth || !window.SpeechSynthesisUtterance) return speakMsg('เครื่องนี้ยังไม่รองรับเสียงอ่าน ขอให้เจ้าหน้าที่อ่านให้ได้ค่ะ');
-  if ($('speak').classList.contains('on')) return stopSpeak();
+function stopSpeak() { try { aud && aud.pause(); } catch (_) {} try { synth && synth.cancel(); } catch (_) {} setSpeak(false); }
+function speakSynth() {
+  if (!synth || !window.SpeechSynthesisUtterance) return speakMsg('เครื่องนี้ยังไม่รองรับเสียงอ่าน ขอให้เจ้าหน้าที่อ่านให้ฟังได้ค่ะ');
   const voices = synth.getVoices();
   const th = voices.find(v => /^th/i.test(v.lang));
-  if (voices.length && !th) return speakMsg('เครื่องนี้ไม่มีเสียงอ่านภาษาไทย ขอให้เจ้าหน้าที่อ่านให้ได้ค่ะ');
+  if (voices.length && !th) return speakMsg('เครื่องนี้ไม่มีเสียงอ่านภาษาไทย ขอให้เจ้าหน้าที่อ่านให้ฟังได้ค่ะ');
   const parts = ['หนังสือแจ้งการประมวลผลข้อมูลส่วนบุคคล']
     .concat([...document.querySelectorAll('#pdpaText li')].map(li => li.innerText));
   synth.cancel();
@@ -321,6 +350,21 @@ $('speak').addEventListener('click', () => {
     if (k === parts.length - 1) u.onend = () => setSpeak(false);
     synth.speak(u);
   });
+}
+$('speak').addEventListener('click', () => {
+  speakMsg('');
+  if ($('speak').classList.contains('on')) return stopSpeak();
+  if (audOk === false) return speakSynth();
+  if (!aud) {
+    aud = new Audio(PDPA_AUDIO);
+    aud.preload = 'auto';
+    aud.onended = () => setSpeak(false);
+    aud.onerror = () => { audOk = false; setSpeak(false); speakMsg('เปิดไฟล์เสียงไม่ได้ กดปุ่มอีกครั้งเพื่อใช้เสียงอ่านของเครื่อง'); };
+  }
+  setSpeak(true);
+  try { aud.currentTime = 0; } catch (_) {}
+  const pr = aud.play();
+  if (pr && pr.catch) pr.catch(e => { setSpeak(false); speakMsg(e && e.name === 'NotAllowedError' ? 'กดปุ่มอีกครั้งเพื่อฟัง' : 'เปิดไฟล์เสียงไม่ได้ ลองใหม่อีกครั้ง'); });
 });
 window.addEventListener('pagehide', stopSpeak);
 
@@ -342,6 +386,7 @@ $('f').addEventListener('submit', async e => {
   const name = $('name').value.trim(), hn = $('hn').value.trim(), tel = $('tel').value.trim();
   if (name.length < 3) return msg('กรุณากรอกชื่อ-สกุล');
   if (!/^[0-9A-Za-z\/\-]{3,15}$/.test(hn)) return msg('HN ไม่ถูกต้อง ใช้ตัวเลข/ตัวอักษร 3-15 ตัว');
+  if (!tokenOk()) return relogin();
   $('go').disabled = true;
   $('go').textContent = 'กำลังบันทึก...';
   if (!profile) { try { profile = await liff.getProfile(); } catch (_) {} }
@@ -354,14 +399,28 @@ $('f').addEventListener('submit', async e => {
     });
     const out = await res.json();
     if (!out.ok) throw new Error(out.error);
-    $('doneNote').textContent = out.welcome
-      ? 'ข้อความขอบคุณและคำแนะนำหลังฉีดยาตา ส่งเข้าแชตไลน์ของท่านแล้ว'
-      : 'หากยังไม่ได้รับข้อความในแชต กรุณาเพิ่มเพื่อน LINE ของแผนกจักษุ';
-    showDept(out.deptLine);
     stopSpeak();
+    // ส่งข้อความเข้าแชตในนามคนไข้ (ฟรี) -> LINE OA ตอบกลับด้วย Flex ขอบคุณ (ฟรี) แล้วปิดหน้านี้อัตโนมัติ
+    let sent = false;
+    try {
+      if (liff.isInClient()) {
+        await liff.sendMessages([{ type: 'text', text: '✅ ลงทะเบียนเรียบร้อยแล้ว HN ' + hn }]);
+        sent = true;
+      }
+    } catch (_) {}
     $('formView').classList.add('hidden');
     $('done').classList.remove('hidden');
+    if (sent) {
+      $('doneNote').textContent = 'กำลังกลับไปที่แชต ข้อความขอบคุณและคำแนะนำจะส่งเข้าแชตของท่าน';
+      setTimeout(() => { try { liff.closeWindow(); } catch (_) {} }, 1500);
+      return;
+    }
+    $('doneNote').textContent = out.welcome
+      ? 'ข้อความขอบคุณและคำแนะนำหลังฉีดยาตา ส่งเข้าแชตไลน์ของท่านแล้ว'
+      : 'เปิดลิงก์ลงทะเบียนจากแชต LINE ของแผนกจักษุ เพื่อรับข้อความขอบคุณและคำแนะนำ';
+    showDept(out.deptLine);
   } catch (err) {
+    if (/expired|หมดอายุ/i.test(err.message || '')) return relogin();
     msg('บันทึกไม่สำเร็จ: ' + (err.message || 'ลองใหม่อีกครั้ง'));
     $('go').disabled = false;
     $('go').textContent = 'ลงทะเบียน';
