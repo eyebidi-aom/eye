@@ -71,6 +71,10 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
 /* หน้ายืนยันวันฉีด / แจ้งอาการ */
 select,input[type=date],textarea{width:100%;min-height:3.4rem;font:inherit;padding:.5rem .875rem;border:2px solid var(--line);border-radius:.875rem;background:#fff;color:var(--ink)}
 textarea{min-height:6rem;resize:vertical}
+/* ช่องวันที่ในหน้าลงทะเบียน มีไอคอนด้านซ้าย */
+.field input[type=date]{padding-left:2.9rem;-webkit-appearance:none;appearance:none;display:block;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+.dateTh{margin:-.625rem 0 1rem;font-weight:500;color:var(--green);min-height:1.2em}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:0 0 1rem}
 .seg label{position:relative;display:block}
 .seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0}
@@ -113,6 +117,7 @@ a.go{display:flex;align-items:center;justify-content:center;text-decoration:none
 <symbol id="spk" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
 <symbol id="stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="3"/></symbol>
 <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.4"/></symbol>
 </svg>
 
 <header class="top">
@@ -144,6 +149,11 @@ a.go{display:flex;align-items:center;justify-content:center;text-decoration:none
       <button type="button" class="act" id="scanBtn" aria-label="สแกนบาร์โค้ด HN"><svg class="i"><use href="#bar"/></svg></button></div>
     <input id="hnPhoto" type="file" accept="image/*" capture="environment" class="hidden">
 
+    <label class="t" for="injDate">วันที่ฉีดยาตา <span class="hint">ใส่วันนี้ไว้ให้แล้ว ถ้าไม่ได้ฉีดวันนี้ ให้เปลี่ยนเป็นวันที่ฉีด</span></label>
+    <div class="field"><svg class="i"><use href="#cal"/></svg>
+      <input id="injDate" class="nb" type="date" required></div>
+    <p id="injTh" class="dateTh"></p>
+
     <label class="t" for="tel">เบอร์โทร <span class="hint">ไม่บังคับ</span></label>
     <div class="field"><svg class="i"><use href="#phone"/></svg>
       <input id="tel" class="nb" type="tel" autocomplete="tel"></div>
@@ -170,7 +180,7 @@ a.go{display:flex;align-items:center;justify-content:center;text-decoration:none
 
     <div class="consent">
       <input id="consent" type="checkbox">
-      <label for="consent">ข้าพเจ้าได้อ่านหนังสือแจ้งข้างต้นแล้ว และยินยอมให้เก็บ ใช้ข้อมูลของข้าพเจ้าเพื่อการแจ้งเตือนและติดตามนัด</label>
+      <label for="consent">ข้าพเจ้าได้อ่านหนังสือแจ้งข้างต้นแล้ว และยินยอมให้เก็บ ใช้ข้อมูลของข้าพเจ้าเพื่อการแจ้งเตือนนัด และติดตามอาการหลังฉีดยา</label>
     </div>
     <button id="go" class="go" type="submit" disabled>ลงทะเบียน</button>
     <p id="msg" role="alert"></p>
@@ -185,7 +195,7 @@ a.go{display:flex;align-items:center;justify-content:center;text-decoration:none
     <div class="seg" role="radiogroup" aria-labelledby="eyeL">
       <label><input type="radio" name="eye" value="ขวา"><span>ตาขวา</span></label>
       <label><input type="radio" name="eye" value="ซ้าย"><span>ตาซ้าย</span></label>
-      <label><input type="radio" name="eye" value="ทั้งสองข้าง"><span>ทั้งสองข้าง</span></label>
+      <label><input type="radio" name="eye" value="สองข้าง"><span>ทั้งสองข้าง</span></label>
     </div>
     <label class="t" for="iDate">วันที่ฉีดยา</label>
     <div class="field"><input id="iDate" type="date" required></div>
@@ -216,7 +226,7 @@ a.go{display:flex;align-items:center;justify-content:center;text-decoration:none
   <div class="badge"><svg class="i"><use href="#check"/></svg></div>
   <h2 id="doneTitle" style="margin:0 0 6px">ลงทะเบียนเรียบร้อยแล้ว</h2>
   <p id="doneBody">ท่านจะได้รับข้อความเตือนทางไลน์ในวันก่อนนัด หากต้องการแก้ไขหรือยกเลิก กรุณาแจ้งเจ้าหน้าที่แผนกจักษุ</p>
-  <div id="urgentBox" class="urgent hidden"><p><b>พบอาการที่ต้องเฝ้าระวัง</b> กรุณารอเจ้าหน้าที่ติดต่อกลับ หรือรีบมาพบแพทย์ที่ห้องฉุกเฉินทันที</p><a class="go warn" href="tel:025903638">📞 โทรหาแผนก 02-590-3638</a></div>
+  <div id="urgentBox" class="urgent hidden"><p style="font-size:1.375rem;margin:0 0 .25rem"><b>🚨 รีบมาพบแพทย์ทันที</b></p><p style="margin:0 0 .5rem">มาที่ห้องฉุกเฉิน หรือโทรหาแผนกตามปุ่มด้านล่าง</p><a class="go warn" href="tel:025903638">📞 โทรหาแผนก 02-590-3638</a><a class="go hidden" id="urgentLine" href="#">💬 โทรผ่าน LINE</a></div>
   <p id="doneNote"></p>
   <div id="deptBox" class="pdpa hidden">
     <p><b>ขั้นสุดท้าย:</b> เพิ่มเพื่อน LINE ของแผนกจักษุไว้ เพื่อให้เจ้าหน้าที่โทรหาท่านทางไลน์ได้เมื่อจำเป็น</p>
@@ -259,7 +269,7 @@ function relogin() {
   if (Date.now() - last < 60000) return msg('ยืนยันตัวตนกับ LINE ไม่สำเร็จ กรุณาปิดหน้านี้แล้วเปิดใหม่จากแชต LINE');
   try {
     sessionStorage.setItem('relog', Date.now());
-    sessionStorage.setItem('regDraft', JSON.stringify({ name: $('name').value, hn: $('hn').value, tel: $('tel').value }));
+    sessionStorage.setItem('regDraft', JSON.stringify({ name: $('name').value, hn: $('hn').value, tel: $('tel').value, injDate: $('injDate').value }));
   } catch (_) {}
   try { liff.logout(); } catch (_) {}
   liff.login();
@@ -271,7 +281,7 @@ liff.init({ liffId: LIFF_ID })
     if (!tokenOk()) return relogin();
     try { // คืนค่าที่กรอกไว้ก่อนขอ token ใหม่
       const d = JSON.parse(sessionStorage.getItem('regDraft') || 'null');
-      if (d) { $('name').value = d.name || ''; $('hn').value = d.hn || ''; $('tel').value = d.tel || ''; sessionStorage.removeItem('regDraft'); }
+      if (d) { $('name').value = d.name || ''; $('hn').value = d.hn || ''; $('tel').value = d.tel || ''; if (d.injDate) { $('injDate').value = d.injDate; showInjTh(); } sessionStorage.removeItem('regDraft'); }
     } catch (_) {}
     // ดึงโปรไฟล์ไว้ก่อน ตอนกดลงทะเบียนจะได้ไม่ต้องรอ และแสดงรูปวงกลมให้ผู้ใช้เห็น
     liff.getProfile().then(p => {
@@ -436,123 +446,9 @@ function showDept(link) {
   };
 }
 
-/* ---- Flex ขอบคุณ (ธีมกรมท่า-ทอง) ----
-   ส่งเข้าแชตในนามคนไข้ด้วย liff.sendMessages (ฟรี ไม่ใช้โควตา OA และไม่ต้องพึ่ง webhook)
-   ต้องเปิดหน้านี้จากแชตใน LINE และเปิด scope chat_message.write ใน LIFF */
-const FX = { LIFF_URL: 'https://liff.line.me/2013093404-jdOLgOq8', CLINIC: 'แผนกจักษุ', HOSP: 'สถาบันบำราศนราดูร', TEL: '02-590-3638',
-  VIDEO_LINK: 'https://youtu.be/m6dQzOQpOdI', VIDEO_PREVIEW: 'https://i.ytimg.com/vi/m6dQzOQpOdI/hqdefault.jpg' };
-const WEL = {
-  thanks: 'ขอบคุณสำหรับการลงทะเบียน เพื่อให้เราได้ติดตามอาการของคุณอย่างใกล้ชิด และให้คุณได้รับการรักษาครบถ้วนตามแผนการรักษา ขอขอบพระคุณที่ให้พวกเราได้ดูแลสุขภาพตาของคุณค่ะ',
-  mild: ['เคืองตาหรือระคายเคืองเล็กน้อย', 'ตาแดงเล็กน้อยบริเวณที่ฉีด', 'เห็นจุดหรือเงาลอยชั่วคราว'],
-  urgent: ['ปวดตามากขึ้น', 'ตามัวลง หรือการมองเห็นเปลี่ยนไป', 'ตาแดงมากขึ้น ไม่ดีขึ้น', 'กลัวแสง น้ำตาไหลมาก', 'มีขี้ตาข้นหรือหนอง'],
-  tips: ['ล้างมือให้สะอาดก่อนหยอดยา', 'ไม่ขยี้ตา', 'ระวังน้ำสกปรก ฝุ่น และสระว่ายน้ำตามที่แพทย์แนะนำ', 'ใช้ยาตามที่แพทย์สั่ง', 'มาตามนัดทุกครั้ง'],
-};
-const ORG_NAME = FX.CLINIC + ' ' + FX.HOSP;
-const TEL_URI = 'tel:' + FX.TEL.replace(/[^0-9]/g, '');
-const TH = { green: '#2F5D3A', cream: '#FBF6E9', gold: '#C9A24B', goldSoft: '#F3E6BD', ink: '#26382B', mut: '#6B7A5E', err: '#B3261E',
-  // สีโปร่งแสง (#RRGGBBAA) ให้ลายพื้นครีมเห็นทะลุ
-  tintGreen: '#2F5D3A1F', tintGold: '#C9A24B38', tintRed: '#B3261E1A', tintWhite: '#FFFFFFB3' };
-const fx = {
-  header: (title, sub) => ({
-    type: 'box', layout: 'vertical', spacing: 'xs', backgroundColor: TH.green, paddingAll: '16px',
-    contents: [
-      { type: 'text', text: title, color: '#FFFFFF', weight: 'bold', size: 'lg', wrap: true },
-      { type: 'text', text: sub, color: TH.goldSoft, size: 'xs', wrap: true },
-    ],
-  }),
-  // แถบคนไข้: รูปโปรไฟล์วงกลม + ชื่อต้น + HN
-  who: (first, hn, pic) => ({
-    type: 'box', layout: 'horizontal', spacing: 'md', alignItems: 'center', backgroundColor: TH.tintWhite,
-    cornerRadius: '40px', paddingAll: '8px', borderWidth: '1px', borderColor: TH.gold,
-    contents: [
-      { type: 'box', layout: 'vertical', width: '60px', height: '60px', cornerRadius: '30px', borderWidth: '2px', borderColor: TH.gold,
-        backgroundColor: TH.tintGold, flex: 0, justifyContent: 'center', alignItems: 'center',
-        contents: [pic ? { type: 'image', url: pic, size: 'full', aspectMode: 'cover', aspectRatio: '1:1' }
-                       : { type: 'text', text: '👤', size: 'xl', align: 'center' }] },
-      { type: 'box', layout: 'vertical', flex: 1, contents: [
-        { type: 'text', text: 'คุณ' + first, weight: 'bold', size: 'lg', color: TH.green, wrap: true },
-        { type: 'text', text: 'HN ' + (hn || '-'), size: 'sm', color: TH.mut },
-      ] },
-    ],
-  }),
-  // หัวข้อพร้อมไอคอน
-  head: (icon, t, color) => ({
-    type: 'box', layout: 'baseline', spacing: 'sm', margin: 'lg',
-    contents: [
-      { type: 'text', text: icon, size: 'lg', flex: 0 },
-      { type: 'text', text: t, weight: 'bold', size: 'md', color: color || TH.green, wrap: true, flex: 1 },
-    ],
-  }),
-  text: (t, o) => Object.assign({ type: 'text', text: t, size: 'sm', color: TH.ink, wrap: true }, o || {}),
-  line: () => ({ type: 'separator', color: TH.gold, margin: 'lg' }),
-  bullets: (items, color) => items.map(t => ({
-    type: 'box', layout: 'baseline', spacing: 'sm',
-    contents: [{ type: 'text', text: '●', size: 'xxs', flex: 0, color: color }, { type: 'text', text: t, size: 'sm', color: TH.ink, wrap: true, flex: 1 }],
-  })),
-  panel: (contents, bg) => ({ type: 'box', layout: 'vertical', spacing: 'sm', backgroundColor: bg || TH.tintGreen, cornerRadius: '14px', paddingAll: '14px', margin: 'md', contents: contents }),
-  // kind: green (เขียว) | gold (ทอง) | ghost (ขอบเขียวโปร่ง)
-  btn: (label, uri, kind) => {
-    const k = kind || 'green';
-    const b = { type: 'box', layout: 'vertical', cornerRadius: '12px', paddingAll: '12px', margin: 'md',
-      action: { type: 'uri', label: label.slice(0, 20), uri: uri },
-      contents: [{ type: 'text', text: label, align: 'center', weight: 'bold', size: 'sm', wrap: true,
-                   color: k === 'green' ? '#FFFFFF' : TH.green }] };
-    if (k === 'green') b.backgroundColor = TH.green;
-    if (k === 'gold') b.backgroundColor = TH.gold;
-    if (k === 'ghost') { b.borderWidth = '1px'; b.borderColor = TH.green; }
-    return b;
-  },
-  sign: () => fx.panel([
-    fx.text('ด้วยความห่วงใย', { size: 'xs', color: TH.mut }),
-    fx.text(ORG_NAME, { weight: 'bold', color: TH.green }),
-  ], TH.tintGold),
-  bubble: (header, body, footer) => {
-    const b = {
-      type: 'bubble', size: 'mega',
-      styles: { header: { backgroundColor: TH.green }, body: { backgroundColor: TH.cream }, footer: { backgroundColor: TH.cream } },
-      header: header,
-      body: { type: 'box', layout: 'vertical', spacing: 'sm', paddingAll: '16px', contents: body },
-    };
-    if (footer && footer.length) b.footer = { type: 'box', layout: 'vertical', spacing: 'sm', paddingAll: '14px', paddingTop: '0px', contents: footer };
-    return b;
-  },
-};
-// ชื่อต้นอย่างเดียว ไม่เอานามสกุล และตัดคำนำหน้า
-function firstName(full) {
-  const s = String(full || '').trim();
-  return s.replace(/^(นางสาว|นาง|นาย|น\.ส\.|เด็กชาย|เด็กหญิง|ด\.ช\.|ด\.ญ\.|คุณ)\s*/, '').split(/\s+/)[0] || s.split(/\s+/)[0];
-}
-// Flex ขอบคุณ: การ์ดใบเดียว เรียงจากบนลงล่าง (ไม่ใช่ carousel)
-function welcomeFlex(first, hn, pic, deptLine) {
-  const picOk = /^https:\/\/profile\.line-scdn\.net\//.test(pic || '') ? pic : '';
-  const body = [
-    fx.who(first, hn, picOk),
-    fx.head('💚', 'ขอบคุณค่ะ'),
-    fx.text(WEL.thanks),
-    fx.sign(),
-    fx.btn('💉 ฉีดเสร็จแล้ว กดยืนยันวันที่ฉีด', FX.LIFF_URL + '?page=inject', 'green'),
-    fx.line(),
-    fx.head('🩺', 'สังเกตอาการหลังฉีดยาตา'),
-    fx.panel([fx.text('🌿 พบได้ และมักดีขึ้นเอง', { weight: 'bold', color: TH.green })].concat(fx.bullets(WEL.mild, TH.green)), TH.tintGreen),
-    fx.panel([fx.text('🚨 รีบมาพบแพทย์ทันทีหากมี', { weight: 'bold', color: TH.err })].concat(fx.bullets(WEL.urgent, TH.err)), TH.tintRed),
-    fx.btn('📞 โทรหาแผนก ' + FX.TEL, TEL_URI, 'gold'),
-    fx.line(),
-    fx.head('✨', 'คำแนะนำการดูแลตัวเอง'),
-    fx.panel(fx.bullets(WEL.tips, TH.gold), TH.tintGold),
-    fx.line(),
-    fx.head('🎬', 'วิดีโอการปฏิบัติตัว'),
-    fx.text('สำหรับผู้ป่วยฉีดยาเข้าวุ้นตา', { color: TH.mut, size: 'xs' }),
-    { type: 'image', url: FX.VIDEO_PREVIEW, size: 'full', aspectRatio: '16:9', aspectMode: 'cover', cornerRadius: '12px', margin: 'md',
-      action: { type: 'uri', label: 'ดูวิดีโอ', uri: FX.VIDEO_LINK } },
-    fx.btn('▶ ดูวิดีโอ', FX.VIDEO_LINK, 'green'),
-  ];
-  if (deptLine) body.push(fx.btn('เพิ่มเพื่อน LINE แผนก (ไว้โทรหา)', deptLine, 'ghost'));
-  return {
-    type: 'flex',
-    altText: 'ขอบคุณสำหรับการลงทะเบียน ' + ORG_NAME,
-    contents: fx.bubble(fx.header(FX.CLINIC, 'ลงทะเบียนเรียบร้อยแล้ว'), body),
-  };
-}
+/* ---- Flex ขอบคุณ ----
+   Code.gs สร้าง Flex ให้ (out.flex) แล้วหน้านี้ส่งเข้าแชตในนามคนไข้ด้วย liff.sendMessages (ฟรี ไม่ใช้โควตา OA)
+   แก้เนื้อหา/ขนาดตัวอักษร/วิดีโอได้ที่ Code.gs ที่เดียว  ต้องเปิดสิทธิ์ chat_message.write ใน LIFF */
 
 /* ---- ยืนยันวันที่ฉีดยา / แจ้งอาการ ---- */
 async function api(body) {
@@ -577,6 +473,22 @@ const expired = err => /expired|หมดอายุ/i.test((err && err.message
 
 // ---- ยืนยันวันที่ฉีด ----
 (function () { const t = new Date(), mn = new Date(); mn.setDate(mn.getDate() - 7); const el = $('iDate'); el.value = ymd(t); el.max = ymd(t); el.min = ymd(mn); })();
+
+// ---- วันที่ฉีดยาตา ในหน้าลงทะเบียน: ใส่วันนี้ไว้ก่อน แสดงเป็นวันที่ไทย พ.ศ. ใต้ช่อง ----
+const TH_M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const thLong = ds => { const [y, m, d] = String(ds).split('-').map(Number); return y ? d + ' ' + TH_M[m - 1] + ' ' + (y + 543) : ''; };
+const showInjTh = () => {
+  const v = $('injDate').value;
+  $('injTh').textContent = v ? '= ' + thLong(v) + (v === ymd(new Date()) ? ' (วันนี้)' : '') : '';
+};
+(function () {
+  const t = new Date(), mn = new Date(), mx = new Date();
+  mn.setDate(mn.getDate() - 90); mx.setDate(mx.getDate() + 30);
+  const el = $('injDate'); el.value = ymd(t); el.min = ymd(mn); el.max = ymd(mx);
+  showInjTh();
+})();
+$('injDate').addEventListener('input', showInjTh);
+$('injDate').addEventListener('change', showInjTh);
 $('iConsent').addEventListener('change', e => { $('iGo').disabled = !e.target.checked; });
 async function loadInject() {
   try {
@@ -598,10 +510,11 @@ $('fi').addEventListener('submit', async e => {
   if (!tokenOk()) return relogin();
   $('iGo').disabled = true; $('iGo').textContent = 'กำลังบันทึก...';
   try {
-    await api({ action: 'inject', hn, eye: eyeEl.value, date, consent: true });
+    const out = await api({ action: 'inject', hn, eye: eyeEl.value, date, consent: true });
     const inClient = liff.isInClient();
     if (inClient) { try { await liff.sendMessages([{ type: 'text', text: '💉 ยืนยันวันที่ฉีดยา HN ' + hn + ' วันที่ ' + thDate(date) + ' ตา' + eyeEl.value }]); } catch (_) {} }
-    finish('บันทึกวันที่ฉีดยาเรียบร้อยแล้ว', 'ระบบจะส่งข้อความถามอาการทางไลน์ในวันที่ 1, 2 และ 3 หลังฉีด ช่วงเวลาประมาณ 09:00 น.');
+    const days = (out.days || [1, 2, 3]).join(', ').replace(/, (\d+)$/, ' และ $1');
+    finish('บันทึกวันที่ฉีดยาเรียบร้อยแล้ว', 'ระบบจะส่งข้อความถามอาการทางไลน์ในวันที่ ' + days + ' หลังฉีด ช่วงเวลาประมาณ 09:00 น.');
     if (inClient) closeSoon(900);
   } catch (err) {
     if (expired(err)) return relogin();
@@ -610,12 +523,12 @@ $('fi').addEventListener('submit', async e => {
   }
 });
 
-// ---- แจ้งอาการ (id ต้องตรงกับ SYMPTOMS ใน Code.gs) ----
+// ---- แจ้งอาการ (id และข้อความต้องตรงกับ SYMPTOMS ใน Code.gs) ----
 const SYM = [
-  { id: 'pain', label: 'ปวดตา / เจ็บตา' }, { id: 'sting', label: 'แสบตา / เคืองตา' }, { id: 'red', label: 'ตาแดงมากขึ้น' },
-  { id: 'blur', label: 'ตามัวลง / มองเห็นแย่ลง' }, { id: 'bleed', label: 'มีเลือดออก / มีขี้ตาผิดปกติ' }, { id: 'other', label: 'อื่นๆ' },
+  { id: 'pain', label: 'ปวดตามาก' }, { id: 'red', label: 'ตาแดง' }, { id: 'pus', label: 'ขี้ตามีสีเหลือง เขียว' },
+  { id: 'swell', label: 'ตาบวมปิด / ลืมตาไม่ขึ้น' }, { id: 'blur', label: 'ตามัวลง' }, { id: 'other', label: 'อื่นๆ' },
 ];
-const SYM_HN = (qp('hn') || '').trim(), SYM_DAY = Number(qp('day'));
+const SYM_HN = (qp('hn') || '').trim(), SYM_DAY = Number(qp('day')), SYM_INJ = (qp('inj') || '').trim();
 $('symList').innerHTML = SYM.map(x => '<label><input type="checkbox" value="' + x.id + '"><span>' + x.label + '</span></label>').join('');
 $('symList').addEventListener('change', e => {
   e.target.closest('label').classList.toggle('on', e.target.checked);
@@ -636,12 +549,15 @@ $('fs').addEventListener('submit', async e => {
   if (!tokenOk()) return relogin();
   $('sGo').disabled = true; $('sGo').textContent = 'กำลังส่ง...';
   try {
-    const out = await api({ action: 'followup', hn: SYM_HN, day: SYM_DAY, symptoms: real, other });
+    const out = await api({ action: 'followup', hn: SYM_HN, day: SYM_DAY, inj: SYM_INJ, symptoms: real, other });
+    const red = out.level === 'เร่งด่วน';
     const labels = real.map(id => SYM.find(s => s.id === id).label).concat(other ? ['อื่นๆ: ' + other] : []);
-    const text = '📋 แจ้งอาการ HN ' + SYM_HN + ' วันที่ ' + SYM_DAY + ' หลังฉีดยา\n' + labels.map(l => '• ' + l).join('\n');
+    // ขึ้นต้น 🚨 เมื่อเป็นเคสแดง ให้แอดมินเห็นในรายการแชต และให้ระบบตอบกลับด้วยการ์ดรีบมาพบแพทย์
+    const text = (red ? '🚨 เร่งด่วน ' : '📋 ') + 'แจ้งอาการ HN ' + SYM_HN + ' วันที่ ' + SYM_DAY + ' หลังฉีดยา\n' + labels.map(l => '• ' + l).join('\n');
     const inClient = liff.isInClient();
     if (inClient) { try { await liff.sendMessages([{ type: 'text', text }]); } catch (_) {} } // ให้พยาบาลเห็นในแชต
-    if (out.level === 'เร่งด่วน') { // เคสเร่งด่วน: ไม่ปิดหน้า ให้เห็นคำเตือนและปุ่มโทร
+    if (red) { // เคสแดง: ไม่ปิดหน้า ให้เห็นคำเตือนและปุ่มโทร
+      if (out.deptLine) { $('urgentLine').href = out.deptLine; $('urgentLine').classList.remove('hidden'); }
       finish('ส่งข้อมูลอาการให้พยาบาลแล้ว', '', true);
       return;
     }
@@ -658,9 +574,11 @@ $('fs').addEventListener('submit', async e => {
 $('f').addEventListener('submit', async e => {
   e.preventDefault();
   msg('');
-  const name = $('name').value.trim(), hn = $('hn').value.trim(), tel = $('tel').value.trim();
+  const name = $('name').value.trim(), hn = $('hn').value.trim(), tel = $('tel').value.trim(), injDate = $('injDate').value;
   if (name.length < 3) return msg('กรุณากรอกชื่อ-สกุล');
   if (!/^[0-9A-Za-z\/\-]{3,15}$/.test(hn)) return msg('HN ไม่ถูกต้อง ใช้ตัวเลข/ตัวอักษร 3-15 ตัว');
+  if (!injDate) return msg('กรุณาเลือกวันที่ฉีดยาตา');
+  if ((injDate < $('injDate').min) || (injDate > $('injDate').max)) return msg('วันที่ฉีดยาตาไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง');
   if (!tokenOk()) return relogin();
   $('go').disabled = true;
   $('go').textContent = 'กำลังบันทึก...';
@@ -670,17 +588,17 @@ $('f').addEventListener('submit', async e => {
     const res = await fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ idToken: liff.getIDToken(), name, hn, tel, lineName, pictureUrl, consent: true })
+      body: JSON.stringify({ idToken: liff.getIDToken(), name, hn, tel, injDate, lineName, pictureUrl, consent: true })
     });
     const out = await res.json();
     if (!out.ok) throw new Error(out.error);
     stopSpeak();
-    // ส่ง Flex ขอบคุณเข้าแชตในนามคนไข้ (ฟรี) แล้วปิดหน้านี้เองโดยไม่ถาม
+    // ส่ง Flex ขอบคุณ (Code.gs สร้างให้) เข้าแชตในนามคนไข้ (ฟรี) แล้วปิดหน้านี้เองโดยไม่ถาม
     let sent = false, sendErr = '';
     const inClient = liff.isInClient();
-    if (inClient) {
+    if (inClient && out.flex) {
       try {
-        await liff.sendMessages([welcomeFlex(firstName(name), hn, pictureUrl, out.deptLine)]);
+        await liff.sendMessages([out.flex]);
         sent = true;
       } catch (err) { console.error('sendMessages', err); sendErr = (err && (err.code || err.message)) || ''; }
     }
