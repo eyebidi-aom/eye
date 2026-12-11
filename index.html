@@ -68,6 +68,22 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
 .me{display:flex;align-items:center;gap:.75rem;margin:0 0 1rem;padding:.625rem;background:var(--sage);border-radius:1rem}
 .me img{width:3.5rem;height:3.5rem;border-radius:50%;object-fit:cover;border:3px solid var(--gold);flex:none;background:#fff}
 .me span{font-weight:500;color:var(--green)}
+/* หน้ายืนยันวันฉีด / แจ้งอาการ */
+select,input[type=date],textarea{width:100%;min-height:3.4rem;font:inherit;padding:.5rem .875rem;border:2px solid var(--line);border-radius:.875rem;background:#fff;color:var(--ink)}
+textarea{min-height:6rem;resize:vertical}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:0 0 1rem}
+.seg label{position:relative;display:block}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0}
+.seg span{display:block;text-align:center;padding:.9rem .25rem;border:2px solid var(--line);border-radius:.875rem;background:#fff;font-weight:500}
+.seg input:checked+span{background:var(--green);color:#fff;border-color:var(--green)}
+.seg input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.chk label{display:flex;align-items:center;gap:.875rem;font-size:1.25rem;padding:.875rem;border:2px solid var(--line);border-radius:1rem;background:#fff;margin:0 0 .625rem}
+.chk input{width:2rem;height:2rem;flex:none;accent-color:var(--green)}
+.chk label.on{border-color:var(--green);background:var(--sage)}
+.urgent{background:#f8e3df;border:2px solid var(--err);border-radius:1rem;padding:1rem;margin:0 0 1rem;text-align:left}
+.urgent b{color:var(--err)}
+a.go{display:flex;align-items:center;justify-content:center;text-decoration:none;margin:.5rem 0 0}
+.go.warn{background:#d9480f}
 /* จอเล็ก หรือขยายตัวอักษรมาก: ลดขอบให้เหลือที่สำหรับข้อความ */
 @media (max-width:400px){main{padding-left:max(.625rem,env(safe-area-inset-left));padding-right:max(.625rem,env(safe-area-inset-right))}.card{padding:1rem .75rem}.pdpa{padding:.75rem .625rem}.hint{display:block}}
 /* แท็บเล็ต: ขยายความกว้างและตัวอักษร */
@@ -102,7 +118,7 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
 <header class="top">
   <div class="top-in">
     <div class="brand"><div class="logo"><svg class="i"><use href="#eye"/></svg></div>
-    <div><h1>แผนกจักษุ</h1><p>ลงทะเบียนสำหรับผู้ป่วยฉีดยาเข้าวุ้นตา</p></div></div>
+    <div><h1>แผนกจักษุ</h1><p id="subT">ลงทะเบียนสำหรับผู้ป่วยฉีดยาเข้าวุ้นตา</p></div></div>
     <div class="zoom" role="group" aria-label="ขนาดตัวอักษร">
       <button type="button" id="zm" aria-label="ลดขนาดตัวอักษร"><span style="font-size:14px">ก</span>−</button>
       <button type="button" id="zr" aria-label="ขนาดตัวอักษรปกติ">ปกติ</button>
@@ -124,17 +140,13 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
 
     <label class="t" for="hn">เลข HN <span class="hint">พิมพ์ หรือสแกนบาร์โค้ดบนบัตร</span></label>
     <div class="field"><svg class="i"><use href="#id"/></svg>
-      <input id="hn" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" required>
+      <input id="hn" type="text" autocomplete="off" autocapitalize="characters" required>
       <button type="button" class="act" id="scanBtn" aria-label="สแกนบาร์โค้ด HN"><svg class="i"><use href="#bar"/></svg></button></div>
     <input id="hnPhoto" type="file" accept="image/*" capture="environment" class="hidden">
 
     <label class="t" for="tel">เบอร์โทร <span class="hint">ไม่บังคับ</span></label>
     <div class="field"><svg class="i"><use href="#phone"/></svg>
       <input id="tel" class="nb" type="tel" autocomplete="tel"></div>
-
-    <label class="t" for="lineId">LINE ID <span class="hint">ไม่บังคับ · ดูได้ที่ LINE &gt; ตั้งค่า &gt; โปรไฟล์ &gt; ไอดี</span></label>
-    <div class="field"><svg class="i"><use href="#user"/></svg>
-      <input id="lineId" class="nb" type="text" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="60" placeholder="เช่น somchai123"></div>
     <button type="button" class="speak hidden" id="extBtn" style="margin:0 0 16px">เปิดใน Chrome / Safari เพื่อสแกนบาร์โค้ด</button>
 
     </div>
@@ -145,13 +157,14 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
       <p id="speakMsg" role="status"></p>
       <ul id="pdpaText">
         <li><b>ผู้ควบคุมข้อมูล:</b> สถาบันบำราศนราดูร (แผนกจักษุ) 38 ซอยติวานนท์ 14 ถนนติวานนท์ ตำบลตลาดขวัญ อำเภอเมืองนนทบุรี จังหวัดนนทบุรี 11000</li>
-        <li><b>ข้อมูลที่เก็บ:</b> ชื่อ-สกุล, เลขประจำตัวผู้ป่วย (HN), เบอร์โทร (ถ้ากรอก), LINE ID (ถ้ากรอก), รหัสผู้ใช้ LINE (LINE User ID), ชื่อที่แสดงใน LINE, รูปโปรไฟล์ LINE และวัน-เวลาที่ให้ความยินยอม</li>
-        <li><b>วัตถุประสงค์:</b> ส่งข้อความแจ้งเตือนนัดฉีดยาตาล่วงหน้า และให้เจ้าหน้าที่แผนกจักษุที่ได้รับมอบหมายตรวจสอบ/ติดตามการมาตามนัด โดยใช้ชื่อและรูปโปรไฟล์ LINE ช่วยให้เจ้าหน้าที่ระบุตัวผู้ป่วยในแชตได้ถูกต้อง และใช้ติดต่อหรือโทรกลับทาง LINE ของแผนกจักษุเมื่อจำเป็น ในกรณีที่ท่านเพิ่มเพื่อนไว้</li>
+        <li><b>ข้อมูลที่เก็บ:</b> ชื่อ-สกุล, เลขประจำตัวผู้ป่วย (HN), เบอร์โทร (ถ้ากรอก), รหัสผู้ใช้ LINE (LINE User ID), ชื่อที่แสดงใน LINE, รูปโปรไฟล์ LINE, วันที่ฉีดยา, ตาข้างที่ฉีด, อาการหลังฉีดที่ท่านแจ้ง และวัน-เวลาที่ให้ความยินยอม</li>
+        <li><b>วัตถุประสงค์:</b> ส่งข้อความแจ้งเตือนนัดฉีดยาตาล่วงหน้า ส่งข้อความถามอาการหลังฉีดยา 3 วัน และให้เจ้าหน้าที่แผนกจักษุที่ได้รับมอบหมายตรวจสอบ/ติดตามการมาตามนัด โดยใช้ชื่อและรูปโปรไฟล์ LINE ช่วยให้เจ้าหน้าที่ระบุตัวผู้ป่วยในแชตได้ถูกต้อง และใช้ติดต่อหรือโทรกลับทาง LINE ของแผนกจักษุเมื่อจำเป็น ในกรณีที่ท่านเพิ่มเพื่อนไว้</li>
         <li><b>ข้อมูลอ่อนไหว:</b> HN ที่เชื่อมโยงกับการรักษาถือเป็นข้อมูลสุขภาพ เราจึงขอความยินยอมโดยชัดแจ้งจากท่านก่อนเก็บและใช้ข้อมูล</li>
         <li><b>ผู้ที่เข้าถึงข้อมูล:</b> เจ้าหน้าที่แผนกจักษุที่ได้รับมอบหมายเท่านั้น และผู้ให้บริการ LINE กับ Google ในฐานะผู้ประมวลผลข้อมูล ซึ่งอาจจัดเก็บข้อมูลในต่างประเทศ</li>
-        <li><b>ระยะเวลาเก็บ:</b> จนสิ้นสุดการติดตามการรักษา หรือจนกว่าท่านจะถอนความยินยอม แล้วแต่กรณีใดถึงก่อน</li>
-        <li><b>สิทธิของท่าน:</b> ขอเข้าถึงหรือขอสำเนา แก้ไข ลบ ระงับการใช้ข้อมูล คัดค้าน และถอนความยินยอมได้ทุกเมื่อ โดยแจ้งเจ้าหน้าที่แผนกจักษุ การถอนความยินยอมไม่กระทบสิทธิการรักษาของท่าน</li>
+        <li><b>ระยะเวลาเก็บ:</b> จนสิ้นสุดการติดตามการรักษา หรือจนกว่าท่านจะถอนความยินยอม แล้วแต่กรณีใดถึงก่อน [ระบุระยะเวลา]</li>
+        <li><b>สิทธิของท่าน:</b> ขอเข้าถึงหรือขอสำเนา แก้ไข ลบ ระงับการใช้ข้อมูล คัดค้าน และถอนความยินยอมได้ทุกเมื่อ โดยแจ้งเจ้าหน้าที่หรือติดต่อตามช่องทางด้านล่าง การถอนความยินยอมไม่กระทบสิทธิการรักษาของท่าน</li>
         <li><b>หากไม่ให้ความยินยอม:</b> ท่านยังรับการรักษาได้ตามปกติ เพียงแต่จะไม่ได้รับการแจ้งเตือนทางไลน์</li>
+        <li><b>ติดต่อ/ร้องเรียน:</b> เจ้าหน้าที่คุ้มครองข้อมูลส่วนบุคคล [ชื่อ] โทร [เบอร์] หรือร้องเรียนต่อสำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.)</li>
       </ul>
     </section>
 
@@ -164,9 +177,46 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
   </form>
 </section>
 
+<section id="injectView" class="hidden">
+  <form id="fi" class="card" novalidate>
+    <label class="t" for="iHn">เลข HN <span class="hint">เลือกของผู้ที่ฉีดยา</span></label>
+    <div class="field"><select id="iHn" aria-label="เลข HN"></select></div>
+    <label class="t" id="eyeL">ตาข้างที่ฉีด</label>
+    <div class="seg" role="radiogroup" aria-labelledby="eyeL">
+      <label><input type="radio" name="eye" value="ขวา"><span>ตาขวา</span></label>
+      <label><input type="radio" name="eye" value="ซ้าย"><span>ตาซ้าย</span></label>
+      <label><input type="radio" name="eye" value="ทั้งสองข้าง"><span>ทั้งสองข้าง</span></label>
+    </div>
+    <label class="t" for="iDate">วันที่ฉีดยา</label>
+    <div class="field"><input id="iDate" type="date" required></div>
+    <div class="consent">
+      <input id="iConsent" type="checkbox">
+      <label for="iConsent">ข้าพเจ้ายินยอมให้แผนกจักษุติดตามอาการหลังฉีดยา 3 วัน ส่งข้อความถามอาการทางไลน์ และเก็บข้อมูลวันที่ฉีด ตาข้างที่ฉีด และอาการที่ข้าพเจ้าแจ้ง (เป็นข้อมูลสุขภาพ) เพื่อการดูแลรักษา ถอนความยินยอมได้โดยแจ้งเจ้าหน้าที่</label>
+    </div>
+    <button id="iGo" class="go" type="submit" disabled>ยืนยันวันที่ฉีดยา</button>
+    <p id="iMsg" role="alert" style="color:var(--err);margin:.75rem 0 0;min-height:1.6em;font-size:.9375rem"></p>
+  </form>
+</section>
+
+<section id="symView" class="hidden">
+  <form id="fs" class="card" novalidate>
+    <h2 id="symTitle" style="margin:0 0 .25rem">แจ้งอาการหลังฉีดยา</h2>
+    <p class="hint" style="margin:0 0 1rem">เลือกอาการที่มีอยู่ในตอนนี้ (เลือกได้หลายข้อ)</p>
+    <div class="chk" id="symList"></div>
+    <div id="otherBox" class="hidden" style="margin:0 0 1rem">
+      <label class="t" for="sOther">พิมพ์อาการเพิ่มเติม</label>
+      <textarea id="sOther" maxlength="200"></textarea>
+    </div>
+    <button id="sGo" class="go" type="submit">ส่งข้อมูลอาการให้พยาบาล</button>
+    <p id="sMsg" role="alert" style="color:var(--err);margin:.75rem 0 0;min-height:1.6em;font-size:.9375rem"></p>
+  </form>
+</section>
+
 <section id="done" class="card hidden">
   <div class="badge"><svg class="i"><use href="#check"/></svg></div>
-  <h2 style="margin:0 0 6px">ขอบคุณสำหรับการลงทะเบียนค่ะ</h2>
+  <h2 id="doneTitle" style="margin:0 0 6px">ลงทะเบียนเรียบร้อยแล้ว</h2>
+  <p id="doneBody">ท่านจะได้รับข้อความเตือนทางไลน์ในวันก่อนนัด หากต้องการแก้ไขหรือยกเลิก กรุณาแจ้งเจ้าหน้าที่แผนกจักษุ</p>
+  <div id="urgentBox" class="urgent hidden"><p><b>พบอาการที่ต้องเฝ้าระวัง</b> กรุณารอเจ้าหน้าที่ติดต่อกลับ หรือรีบมาพบแพทย์ที่ห้องฉุกเฉินทันที</p><a class="go warn" href="tel:025903638">📞 โทรหาแผนก 02-590-3638</a></div>
   <p id="doneNote"></p>
   <div id="deptBox" class="pdpa hidden">
     <p><b>ขั้นสุดท้าย:</b> เพิ่มเพื่อน LINE ของแผนกจักษุไว้ เพื่อให้เจ้าหน้าที่โทรหาท่านทางไลน์ได้เมื่อจำเป็น</p>
@@ -187,7 +237,19 @@ const LIFF_ID = '2013093404-jdOLgOq8';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzJyjluEdD6xdL1Z8RFj6m31FkahMdiPPu-_gcjExSUOr2bo3u18EMTYV1aLsiHm4_eGg/exec';
 
 const $ = id => document.getElementById(id);
-const msg = t => { $('msg').textContent = t || ''; };
+/* ---- เลือกหน้าตามพารามิเตอร์ใน URL (?page=inject / ?page=symptom) ---- */
+function qp(k) {
+  const q = new URLSearchParams(location.search);
+  let v = q.get(k);
+  if (v == null) { const st = q.get('liff.state'); if (st) { try { v = new URLSearchParams(st.replace(/^\?/, '')).get(k); } catch (_) {} } }
+  return v;
+}
+const PAGE = qp('page') === 'inject' ? 'inject' : qp('page') === 'symptom' ? 'symptom' : 'register';
+const msg = t => { $(PAGE === 'inject' ? 'iMsg' : PAGE === 'symptom' ? 'sMsg' : 'msg').textContent = t || ''; };
+$('formView').classList.toggle('hidden', PAGE !== 'register');
+$('injectView').classList.toggle('hidden', PAGE !== 'inject');
+$('symView').classList.toggle('hidden', PAGE !== 'symptom');
+$('subT').textContent = PAGE === 'inject' ? 'ยืนยันวันที่ฉีดยา' : PAGE === 'symptom' ? 'แจ้งอาการหลังฉีดยา' : 'ลงทะเบียนสำหรับผู้ป่วยฉีดยาเข้าวุ้นตา';
 
 let profile = null;
 // ID token ของ LINE มีอายุจำกัด ถ้าเปิดค้างไว้หรือเคยล็อกอินนานแล้ว token จะหมดอายุ -> ยืนยันตัวตนไม่ผ่าน
@@ -197,7 +259,7 @@ function relogin() {
   if (Date.now() - last < 60000) return msg('ยืนยันตัวตนกับ LINE ไม่สำเร็จ กรุณาปิดหน้านี้แล้วเปิดใหม่จากแชต LINE');
   try {
     sessionStorage.setItem('relog', Date.now());
-    sessionStorage.setItem('regDraft', JSON.stringify({ name: $('name').value, hn: $('hn').value, tel: $('tel').value, lineId: $('lineId').value }));
+    sessionStorage.setItem('regDraft', JSON.stringify({ name: $('name').value, hn: $('hn').value, tel: $('tel').value }));
   } catch (_) {}
   try { liff.logout(); } catch (_) {}
   liff.login();
@@ -209,7 +271,7 @@ liff.init({ liffId: LIFF_ID })
     if (!tokenOk()) return relogin();
     try { // คืนค่าที่กรอกไว้ก่อนขอ token ใหม่
       const d = JSON.parse(sessionStorage.getItem('regDraft') || 'null');
-      if (d) { $('name').value = d.name || ''; $('hn').value = d.hn || ''; $('tel').value = d.tel || ''; $('lineId').value = d.lineId || ''; sessionStorage.removeItem('regDraft'); }
+      if (d) { $('name').value = d.name || ''; $('hn').value = d.hn || ''; $('tel').value = d.tel || ''; sessionStorage.removeItem('regDraft'); }
     } catch (_) {}
     // ดึงโปรไฟล์ไว้ก่อน ตอนกดลงทะเบียนจะได้ไม่ต้องรอ และแสดงรูปวงกลมให้ผู้ใช้เห็น
     liff.getProfile().then(p => {
@@ -218,10 +280,10 @@ liff.init({ liffId: LIFF_ID })
       $('meName').textContent = p.displayName || '';
       if (p.pictureUrl || p.displayName) $('me').classList.remove('hidden');
     }).catch(() => {});
+    if (PAGE === 'inject') loadInject(); else if (PAGE === 'symptom') initSym();
   })
   .catch(() => msg('กรุณาเปิดหน้านี้จากแอป LINE'));
 
-$('hn').addEventListener('input', e => { const v = e.target.value.replace(/\D/g, ''); if (v !== e.target.value) e.target.value = v; }); // รับเฉพาะตัวเลข
 $('consent').addEventListener('change', e => { $('go').disabled = !e.target.checked; });
 $('close').addEventListener('click', () => liff.closeWindow());
 
@@ -267,7 +329,7 @@ async function liveScan() {
     await loadZX();
     reader = newReader();
     await reader.decodeFromConstraints({ video: { facingMode: 'environment' } }, 'cam', res => {
-      if (res) { $('hn').value = res.getText().replace(/\D/g, ''); closeScan(); }
+      if (res) { $('hn').value = res.getText().replace(/\s+/g, ''); closeScan(); }
     });
   } catch (e) {
     closeScan(); usePhoto = true; showExt();
@@ -288,7 +350,7 @@ $('hnPhoto').addEventListener('change', async e => {
     c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
     const res = await newReader().decodeFromImageUrl(c.toDataURL('image/jpeg', .92));
-    $('hn').value = res.getText().replace(/\D/g, '');
+    $('hn').value = res.getText().replace(/\s+/g, '');
     msg('อ่าน HN ได้แล้ว กรุณาตรวจสอบตัวเลขอีกครั้ง');
   } catch (err) {
     msg('อ่านบาร์โค้ดไม่ได้ ลองถ่ายใหม่ให้บาร์โค้ดเต็มภาพและชัด หรือพิมพ์ HN เอง');
@@ -316,7 +378,7 @@ applyZ();
 /* ---- เสียงอ่าน PDPA ----
    แอป LINE ไม่มีเสียงอ่านภาษาไทยในตัว จึงเล่นจาก "ไฟล์เสียง MP3" ที่อัดไว้ครั้งเดียว (เสียงเจ้าหน้าที่ หรือเสียง AI)
    ถ้ายังไม่มีไฟล์ จะใช้เสียงอ่านของเครื่องแทน (ใช้ได้เฉพาะบางเครื่อง/เบราว์เซอร์) */
-const PDPA_AUDIO = 'pdpa-v1.2.mp3'; // วางไฟล์ชื่อนี้ไว้ในโฟลเดอร์เดียวกับหน้านี้บน GitHub
+const PDPA_AUDIO = 'pdpa-v1.3.mp3'; // วางไฟล์ชื่อนี้ไว้ในโฟลเดอร์เดียวกับหน้านี้บน GitHub (ต้องอัดใหม่เมื่อแก้ข้อความ PDPA)
 const synth = window.speechSynthesis;
 let aud = null, audOk = null;
 fetch(PDPA_AUDIO, { method: 'HEAD', cache: 'no-store' }).then(r => { audOk = r.ok; }).catch(() => { audOk = false; });
@@ -374,19 +436,18 @@ function showDept(link) {
   };
 }
 
-/* ---- Flex ขอบคุณ (ธีมครีม-เขียว-ทอง) ----
+/* ---- Flex ขอบคุณ (ธีมกรมท่า-ทอง) ----
    ส่งเข้าแชตในนามคนไข้ด้วย liff.sendMessages (ฟรี ไม่ใช้โควตา OA และไม่ต้องพึ่ง webhook)
    ต้องเปิดหน้านี้จากแชตใน LINE และเปิด scope chat_message.write ใน LIFF */
-const FX = { CLINIC: 'แผนกจักษุ', HOSP: 'สถาบันบำราศนราดูร', TEL: '02-590-3638',
-  VIDEO_LINK: 'https://youtu.be/BUT8q6aafag', VIDEO_PREVIEW: 'https://i.ytimg.com/vi/BUT8q6aafag/hqdefault.jpg' };
+const FX = { LIFF_URL: 'https://liff.line.me/2013093404-jdOLgOq8', CLINIC: 'แผนกจักษุ', HOSP: 'สถาบันบำราศนราดูร', TEL: '02-590-3638',
+  VIDEO_LINK: 'https://youtu.be/m6dQzOQpOdI', VIDEO_PREVIEW: 'https://i.ytimg.com/vi/m6dQzOQpOdI/hqdefault.jpg' };
 const WEL = {
-  thanks: 'ขอบพระคุณสำหรับการลงทะเบียน เพื่อให้เจ้าหน้าที่ได้ติดตามอาการของคุณอย่างใกล้ชิด ขอบพระคุณที่ให้ทีมจักษุได้ดูแลสุขภาพดวงตาของคุณค่ะ',
+  thanks: 'ขอบคุณสำหรับการลงทะเบียน เพื่อให้เราได้ติดตามอาการของคุณอย่างใกล้ชิด และให้คุณได้รับการรักษาครบถ้วนตามแผนการรักษา ขอขอบพระคุณที่ให้พวกเราได้ดูแลสุขภาพตาของคุณค่ะ',
   mild: ['เคืองตาหรือระคายเคืองเล็กน้อย', 'ตาแดงเล็กน้อยบริเวณที่ฉีด', 'เห็นจุดหรือเงาลอยชั่วคราว'],
   urgent: ['ปวดตามากขึ้น', 'ตามัวลง หรือการมองเห็นเปลี่ยนไป', 'ตาแดงมากขึ้น ไม่ดีขึ้น', 'กลัวแสง น้ำตาไหลมาก', 'มีขี้ตาข้นหรือหนอง'],
   tips: ['ล้างมือให้สะอาดก่อนหยอดยา', 'ไม่ขยี้ตา', 'ระวังน้ำสกปรก ฝุ่น และสระว่ายน้ำตามที่แพทย์แนะนำ', 'ใช้ยาตามที่แพทย์สั่ง', 'มาตามนัดทุกครั้ง'],
 };
 const ORG_NAME = FX.CLINIC + ' ' + FX.HOSP;
-// เบอร์ 02 ของแผนก ใช้รูปแบบ tel: ตัวเลขล้วน (LINE รับรูปแบบนี้แน่นอน)
 const TEL_URI = 'tel:' + FX.TEL.replace(/[^0-9]/g, '');
 const TH = { green: '#2F5D3A', cream: '#FBF6E9', gold: '#C9A24B', goldSoft: '#F3E6BD', ink: '#26382B', mut: '#6B7A5E', err: '#B3261E',
   // สีโปร่งแสง (#RRGGBBAA) ให้ลายพื้นครีมเห็นทะลุ
@@ -399,7 +460,7 @@ const fx = {
       { type: 'text', text: sub, color: TH.goldSoft, size: 'xs', wrap: true },
     ],
   }),
-  // แถบคนไข้: รูปโปรไฟล์วงกลม + ชื่อต้น + HN (ไว้ยืนยันว่าไม่ผิดคน)
+  // แถบคนไข้: รูปโปรไฟล์วงกลม + ชื่อต้น + HN
   who: (first, hn, pic) => ({
     type: 'box', layout: 'horizontal', spacing: 'md', alignItems: 'center', backgroundColor: TH.tintWhite,
     cornerRadius: '40px', paddingAll: '8px', borderWidth: '1px', borderColor: TH.gold,
@@ -461,13 +522,15 @@ function firstName(full) {
   const s = String(full || '').trim();
   return s.replace(/^(นางสาว|นาง|นาย|น\.ส\.|เด็กชาย|เด็กหญิง|ด\.ช\.|ด\.ญ\.|คุณ)\s*/, '').split(/\s+/)[0] || s.split(/\s+/)[0];
 }
-// Flex ขอบคุณ: ข้อความขอบคุณสั้น ๆ + อาการหลังฉีด + คำแนะนำ + วิดีโอ + ปุ่มโทร (การ์ดใบเดียว เรียงแนวตั้ง)
+// Flex ขอบคุณ: การ์ดใบเดียว เรียงจากบนลงล่าง (ไม่ใช่ carousel)
 function welcomeFlex(first, hn, pic, deptLine) {
   const picOk = /^https:\/\/profile\.line-scdn\.net\//.test(pic || '') ? pic : '';
   const body = [
     fx.who(first, hn, picOk),
-    fx.panel([fx.text(WEL.thanks)], TH.tintGreen),
+    fx.head('💚', 'ขอบคุณค่ะ'),
+    fx.text(WEL.thanks),
     fx.sign(),
+    fx.btn('💉 ฉีดเสร็จแล้ว กดยืนยันวันที่ฉีด', FX.LIFF_URL + '?page=inject', 'green'),
     fx.line(),
     fx.head('🩺', 'สังเกตอาการหลังฉีดยาตา'),
     fx.panel([fx.text('🌿 พบได้ และมักดีขึ้นเอง', { weight: 'bold', color: TH.green })].concat(fx.bullets(WEL.mild, TH.green)), TH.tintGreen),
@@ -477,44 +540,127 @@ function welcomeFlex(first, hn, pic, deptLine) {
     fx.head('✨', 'คำแนะนำการดูแลตัวเอง'),
     fx.panel(fx.bullets(WEL.tips, TH.gold), TH.tintGold),
     fx.line(),
-    { type: 'box', layout: 'vertical', cornerRadius: '12px', margin: 'md', contents: [
-      { type: 'image', url: FX.VIDEO_PREVIEW, size: 'full', aspectRatio: '16:9', aspectMode: 'cover',
-        action: { type: 'uri', label: 'ดูวิดีโอ', uri: FX.VIDEO_LINK } } ] },
-    fx.btn('▶ ดูวิดีโอการปฏิบัติตัว', FX.VIDEO_LINK, 'green'),
+    fx.head('🎬', 'วิดีโอการปฏิบัติตัว'),
+    fx.text('สำหรับผู้ป่วยฉีดยาเข้าวุ้นตา', { color: TH.mut, size: 'xs' }),
+    { type: 'image', url: FX.VIDEO_PREVIEW, size: 'full', aspectRatio: '16:9', aspectMode: 'cover', cornerRadius: '12px', margin: 'md',
+      action: { type: 'uri', label: 'ดูวิดีโอ', uri: FX.VIDEO_LINK } },
+    fx.btn('▶ ดูวิดีโอ', FX.VIDEO_LINK, 'green'),
   ];
   if (deptLine) body.push(fx.btn('เพิ่มเพื่อน LINE แผนก (ไว้โทรหา)', deptLine, 'ghost'));
   return {
     type: 'flex',
-    altText: 'ขอบคุณสำหรับการลงทะเบียนค่ะ',
+    altText: 'ขอบคุณสำหรับการลงทะเบียน ' + ORG_NAME,
     contents: fx.bubble(fx.header(FX.CLINIC, 'ลงทะเบียนเรียบร้อยแล้ว'), body),
   };
 }
-// การ์ดสำรองแบบสั้น (ใช้เมื่อการ์ดเต็มส่งไม่ผ่าน)
-function welcomeFlexShort(first, hn, pic) {
-  const picOk = /^https:\/\/profile\.line-scdn\.net\//.test(pic || '') ? pic : '';
-  return {
-    type: 'flex',
-    altText: 'ขอบคุณสำหรับการลงทะเบียนค่ะ',
-    contents: fx.bubble(fx.header(FX.CLINIC, 'ลงทะเบียนเรียบร้อยแล้ว'), [
-      fx.who(first, hn, picOk),
-      fx.panel([fx.text(WEL.thanks)], TH.tintGreen),
-      fx.sign(),
-    ]),
-  };
+
+/* ---- ยืนยันวันที่ฉีดยา / แจ้งอาการ ---- */
+async function api(body) {
+  const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ idToken: liff.getIDToken() }, body)) });
+  const out = await res.json();
+  if (!out.ok) throw new Error(out.error);
+  return out;
 }
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const thDate = ds => { const [y, m, d] = ds.split('-').map(Number); return d + '/' + m + '/' + (y + 543); };
+// แสดงการ์ดสำเร็จ (ใช้ร่วมกันทุกหน้า) urgent = โชว์กล่องแดงพร้อมปุ่มโทร
+function finish(title, body, urgent) {
+  $('injectView').classList.add('hidden'); $('symView').classList.add('hidden');
+  $('done').classList.remove('hidden');
+  $('doneTitle').textContent = title;
+  $('doneBody').textContent = body || '';
+  $('urgentBox').classList.toggle('hidden', !urgent);
+}
+const closeSoon = ms => setTimeout(() => { try { liff.closeWindow(); } catch (_) {} }, ms);
+const expired = err => /expired|หมดอายุ/i.test((err && err.message) || '');
+
+// ---- ยืนยันวันที่ฉีด ----
+(function () { const t = new Date(), mn = new Date(); mn.setDate(mn.getDate() - 7); const el = $('iDate'); el.value = ymd(t); el.max = ymd(t); el.min = ymd(mn); })();
+$('iConsent').addEventListener('change', e => { $('iGo').disabled = !e.target.checked; });
+async function loadInject() {
+  try {
+    const out = await api({ action: 'myHn' });
+    const list = out.list || [];
+    if (!list.length) { msg('ยังไม่พบข้อมูลลงทะเบียนของท่าน กรุณากดปุ่มลงทะเบียนในแชตก่อน'); $('iConsent').disabled = true; return; }
+    $('iHn').innerHTML = list.map(x => '<option value="' + x.hn.replace(/[^0-9A-Za-z\/\-]/g, '') + '">HN ' + x.hn.replace(/[^0-9A-Za-z\/\-]/g, '') + ' (คุณ' + String(x.name).replace(/[<>&"]/g, '') + ')</option>').join('');
+    const want = (qp('hn') || '').trim();
+    if (want && list.some(x => x.hn === want)) $('iHn').value = want;
+  } catch (err) { if (expired(err)) return relogin(); msg('โหลดข้อมูลไม่สำเร็จ: ' + (err.message || 'ลองใหม่อีกครั้ง')); }
+}
+$('fi').addEventListener('submit', async e => {
+  e.preventDefault(); msg('');
+  const hn = $('iHn').value, eyeEl = document.querySelector('input[name=eye]:checked'), date = $('iDate').value;
+  if (!hn) return msg('ไม่พบ HN กรุณาลงทะเบียนก่อน');
+  if (!eyeEl) return msg('กรุณาเลือกตาข้างที่ฉีด');
+  if (!date) return msg('กรุณาเลือกวันที่ฉีดยา');
+  if (!$('iConsent').checked) return msg('กรุณาติ๊กยินยอมก่อน');
+  if (!tokenOk()) return relogin();
+  $('iGo').disabled = true; $('iGo').textContent = 'กำลังบันทึก...';
+  try {
+    await api({ action: 'inject', hn, eye: eyeEl.value, date, consent: true });
+    const inClient = liff.isInClient();
+    if (inClient) { try { await liff.sendMessages([{ type: 'text', text: '💉 ยืนยันวันที่ฉีดยา HN ' + hn + ' วันที่ ' + thDate(date) + ' ตา' + eyeEl.value }]); } catch (_) {} }
+    finish('บันทึกวันที่ฉีดยาเรียบร้อยแล้ว', 'ระบบจะส่งข้อความถามอาการทางไลน์ในวันที่ 1, 2 และ 3 หลังฉีด ช่วงเวลาประมาณ 09:00 น.');
+    if (inClient) closeSoon(900);
+  } catch (err) {
+    if (expired(err)) return relogin();
+    msg('บันทึกไม่สำเร็จ: ' + (err.message || 'ลองใหม่อีกครั้ง'));
+    $('iGo').disabled = false; $('iGo').textContent = 'ยืนยันวันที่ฉีดยา';
+  }
+});
+
+// ---- แจ้งอาการ (id ต้องตรงกับ SYMPTOMS ใน Code.gs) ----
+const SYM = [
+  { id: 'pain', label: 'ปวดตา / เจ็บตา' }, { id: 'sting', label: 'แสบตา / เคืองตา' }, { id: 'red', label: 'ตาแดงมากขึ้น' },
+  { id: 'blur', label: 'ตามัวลง / มองเห็นแย่ลง' }, { id: 'bleed', label: 'มีเลือดออก / มีขี้ตาผิดปกติ' }, { id: 'other', label: 'อื่นๆ' },
+];
+const SYM_HN = (qp('hn') || '').trim(), SYM_DAY = Number(qp('day'));
+$('symList').innerHTML = SYM.map(x => '<label><input type="checkbox" value="' + x.id + '"><span>' + x.label + '</span></label>').join('');
+$('symList').addEventListener('change', e => {
+  e.target.closest('label').classList.toggle('on', e.target.checked);
+  $('otherBox').classList.toggle('hidden', !document.querySelector('#symList input[value=other]').checked);
+});
+function initSym() {
+  if (!/^[0-9A-Za-z\/\-]{3,15}$/.test(SYM_HN) || [1, 2, 3].indexOf(SYM_DAY) < 0) {
+    msg('ลิงก์ไม่ถูกต้อง กรุณากดปุ่มแจ้งอาการจากข้อความในแชตอีกครั้ง'); $('sGo').disabled = true; return;
+  }
+  $('symTitle').textContent = 'แจ้งอาการ วันที่ ' + SYM_DAY + ' หลังฉีดยา (HN ' + SYM_HN + ')';
+}
+$('fs').addEventListener('submit', async e => {
+  e.preventDefault(); msg('');
+  const ids = [...document.querySelectorAll('#symList input:checked')].map(i => i.value);
+  const real = ids.filter(i => i !== 'other');
+  const other = ids.includes('other') ? $('sOther').value.trim() : '';
+  if (!real.length && !other) return msg('กรุณาเลือกอาการอย่างน้อย 1 ข้อ (ถ้าเลือก "อื่นๆ" กรุณาพิมพ์อาการด้วย)');
+  if (!tokenOk()) return relogin();
+  $('sGo').disabled = true; $('sGo').textContent = 'กำลังส่ง...';
+  try {
+    const out = await api({ action: 'followup', hn: SYM_HN, day: SYM_DAY, symptoms: real, other });
+    const labels = real.map(id => SYM.find(s => s.id === id).label).concat(other ? ['อื่นๆ: ' + other] : []);
+    const text = '📋 แจ้งอาการ HN ' + SYM_HN + ' วันที่ ' + SYM_DAY + ' หลังฉีดยา\n' + labels.map(l => '• ' + l).join('\n');
+    const inClient = liff.isInClient();
+    if (inClient) { try { await liff.sendMessages([{ type: 'text', text }]); } catch (_) {} } // ให้พยาบาลเห็นในแชต
+    if (out.level === 'เร่งด่วน') { // เคสเร่งด่วน: ไม่ปิดหน้า ให้เห็นคำเตือนและปุ่มโทร
+      finish('ส่งข้อมูลอาการให้พยาบาลแล้ว', '', true);
+      return;
+    }
+    finish('ส่งข้อมูลอาการให้พยาบาลแล้ว', 'พยาบาลจะตรวจสอบและติดต่อกลับหากจำเป็น');
+    if (inClient) closeSoon(900);
+  } catch (err) {
+    if (expired(err)) return relogin();
+    msg('ส่งไม่สำเร็จ: ' + (err.message || 'ลองใหม่อีกครั้ง'));
+    $('sGo').disabled = false; $('sGo').textContent = 'ส่งข้อมูลอาการให้พยาบาล';
+  }
+});
 
 /* ---- ส่งข้อมูล ---- */
 $('f').addEventListener('submit', async e => {
   e.preventDefault();
   msg('');
   const name = $('name').value.trim(), hn = $('hn').value.trim(), tel = $('tel').value.trim();
-  // LINE ID: รับไอดีเปล่า ~ไอดี หรือวางลิงก์ line.me/ti/p/~ไอดี
-  let lineId = $('lineId').value.trim();
-  const lm = lineId.match(/line\.me\/(?:R\/)?ti\/p\/~([^\/?#\s]+)/i); if (lm) lineId = decodeURIComponent(lm[1]);
-  lineId = lineId.replace(/^[~@]/, '').toLowerCase();
   if (name.length < 3) return msg('กรุณากรอกชื่อ-สกุล');
-  if (!/^[0-9]{3,15}$/.test(hn)) return msg('HN ไม่ถูกต้อง ใช้ตัวเลข 3-15 หลัก');
-  if (lineId && !/^[a-z0-9._-]{4,20}$/.test(lineId)) return msg('LINE ID ไม่ถูกต้อง ใช้ภาษาอังกฤษตัวเล็ก ตัวเลข . - _ ยาว 4-20 ตัว (เว้นว่างได้)');
+  if (!/^[0-9A-Za-z\/\-]{3,15}$/.test(hn)) return msg('HN ไม่ถูกต้อง ใช้ตัวเลข/ตัวอักษร 3-15 ตัว');
   if (!tokenOk()) return relogin();
   $('go').disabled = true;
   $('go').textContent = 'กำลังบันทึก...';
@@ -524,7 +670,7 @@ $('f').addEventListener('submit', async e => {
     const res = await fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ idToken: liff.getIDToken(), name, hn, tel, lineId, lineName, pictureUrl, consent: true })
+      body: JSON.stringify({ idToken: liff.getIDToken(), name, hn, tel, lineName, pictureUrl, consent: true })
     });
     const out = await res.json();
     if (!out.ok) throw new Error(out.error);
@@ -537,8 +683,6 @@ $('f').addEventListener('submit', async e => {
         await liff.sendMessages([welcomeFlex(firstName(name), hn, pictureUrl, out.deptLine)]);
         sent = true;
       } catch (err) { console.error('sendMessages', err); sendErr = (err && (err.code || err.message)) || ''; }
-      if (!sent) { try { await liff.sendMessages([welcomeFlexShort(firstName(name), hn, pictureUrl)]); sent = true; } catch (err) { console.error('short flex', err); } }
-      if (!sent) { try { await liff.sendMessages([{ type: 'text', text: 'ขอบคุณสำหรับการลงทะเบียนค่ะ' }]); sent = true; } catch (_) {} }
     }
     $('formView').classList.add('hidden');
     $('done').classList.remove('hidden');
@@ -547,14 +691,13 @@ $('f').addEventListener('submit', async e => {
       setTimeout(() => { try { liff.closeWindow(); } catch (_) {} }, 600);
       return;
     }
-    if (inClient) { // ส่งเข้าแชตไม่ได้จริง ๆ: แจ้งสั้น ๆ แล้วปิดหน้าเอง (ข้อมูลบันทึกแล้ว)
-      console.error('sendMessages failed', sendErr);
-      $('doneNote').textContent = 'ขอบคุณสำหรับการลงทะเบียนค่ะ';
-      setTimeout(() => { try { liff.closeWindow(); } catch (_) {} }, 1500);
+    if (inClient) { // ส่ง Flex ไม่สำเร็จ: ไม่ปิดหน้า ให้เห็นสาเหตุ
+      $('doneNote').textContent = 'บันทึกข้อมูลแล้ว แต่ส่งข้อความขอบคุณเข้าแชตไม่สำเร็จ (' + sendErr + ') กรุณาแจ้งเจ้าหน้าที่';
+      showDept(out.deptLine);
       return;
     }
     // เปิดนอกไลน์: สั่งปิดหน้าต่างเองไม่ได้ และส่ง Flex เข้าแชตไม่ได้ จึงโชว์การ์ดสำเร็จไว้
-    $('doneNote').textContent = 'ลงทะเบียนเรียบร้อยแล้ว';
+    $('doneNote').textContent = 'เปิดลิงก์ลงทะเบียนจากแชต LINE ของแผนกจักษุ เพื่อรับข้อความขอบคุณและคำแนะนำ';
     showDept(out.deptLine);
   } catch (err) {
     if (/expired|หมดอายุ/i.test(err.message || '')) return relogin();
