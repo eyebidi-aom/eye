@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ติดตามอาการหลังฉีดยา | เจ้าหน้าที่แผนกจักษุ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#fbf6e9;--card:#fffdf7;--green:#2f5d3a;--sage:#e3ecd6;--gold:#c9a24b;--goldsoft:#f3e6bd;--ink:#26382b;--mut:#6b7a5e;--line:#e4d9b8;
+  --ok:#2e7d4f;--okbg:#e2f1e6;--org:#d9480f;--orgbg:#fde8dc;--red:#b3261e;--redbg:#f8e1de;--blue:#2a6fb0;--bluebg:#e3eef8;--grey:#8a8f86;--greybg:#eeece4}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:1rem/1.55 "Prompt",system-ui,sans-serif;color:var(--ink);background:var(--cream);padding-bottom:calc(3rem + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{background:var(--green);color:#fff;padding:calc(.75rem + env(safe-area-inset-top)) 1rem 1rem}
+.top-in{max-width:78rem;margin:0 auto;display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+.brand{flex:1 1 16rem;min-width:0}
+.brand h1{margin:0;font-size:1.3rem;font-weight:600;line-height:1.3}
+.brand p{margin:0;color:#e8e2c8;font-size:.9rem}
+.tools{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.btn{min-height:44px;padding:.45rem 1rem;border-radius:12px;border:2px solid var(--green);background:#fff;color:var(--green);font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:.35rem;text-decoration:none;justify-content:center}
+.btn.pri{background:var(--green);color:#fff}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#fff}
+.top .btn{border-color:var(--gold);background:rgba(255,255,255,.08);color:#fff}
+.top .btn.gold{background:var(--gold)}
+.btn:disabled{opacity:.5}
+.btn:focus-visible,.kpi:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{max-width:78rem;margin:0 auto;padding:1rem}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:1.25rem;padding:1rem;margin:0 0 1rem}
+.sec-h{display:flex;flex-wrap:wrap;gap:.5rem .75rem;align-items:center;margin:0 0 .75rem}
+.sec-h h2{margin:0;font-size:1.15rem;color:var(--green);flex:1 1 auto}
+.sec-h input{min-height:44px;border:2px solid var(--line);border-radius:12px;padding:.35rem .6rem;background:#fff}
+.note{font-size:.85rem;color:var(--mut);margin:.5rem 0 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:.6rem}
+.kpi{position:relative;text-align:left;border:1px solid var(--line);border-left:6px solid var(--a,var(--green));border-radius:14px;background:#fff;padding:.7rem .8rem;cursor:pointer;min-height:7rem;display:flex;flex-direction:column;gap:.1rem}
+.kpi .l{font-size:.9rem;font-weight:500;color:var(--mut)}
+.kpi .n{font-size:2rem;font-weight:600;line-height:1.15;color:var(--a,var(--green))}
+.kpi .n small{font-size:1rem;font-weight:500;color:var(--mut)}
+.kpi .s{font-size:.8rem;color:var(--mut)}
+.kpi[aria-pressed=true]{background:var(--goldsoft);box-shadow:0 0 0 2px var(--gold)}
+#listSec{scroll-margin-top:1rem}
+.list-h{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:0 0 .75rem}
+.list-h h2{margin:0;font-size:1.1rem;color:var(--green);flex:1 1 12rem}
+.list-h input{flex:1 1 12rem;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:.35rem .7rem;background:#fff}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(20rem,1fr));gap:.7rem}
+.item{background:#fff;border:1px solid var(--line);border-left:6px solid var(--c,var(--line));border-radius:14px;padding:.75rem .85rem;display:flex;flex-direction:column;gap:.35rem}
+.ih{display:flex;flex-wrap:wrap;gap:.25rem .5rem;align-items:baseline}
+.nm{font-size:1.1rem;font-weight:600}
+.hn{color:var(--mut);font-size:.9rem}
+.meta{font-size:.85rem;color:var(--mut)}
+.chip{display:inline-block;font-size:.78rem;font-weight:600;padding:.1rem .55rem;border-radius:999px;background:var(--greybg);color:var(--grey)}
+.c-ok{background:var(--okbg);color:var(--ok)}.c-org{background:var(--orgbg);color:var(--org)}.c-red{background:var(--redbg);color:var(--red)}
+.c-blue{background:var(--bluebg);color:var(--blue)}.c-grey{background:var(--greybg);color:#5f645b}
+.dots{display:flex;gap:.35rem;flex-wrap:wrap}
+.dot{font-size:.78rem;padding:.15rem .5rem;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--mut)}
+.dot.ok{background:var(--okbg);border-color:#9fcfae;color:var(--ok)}
+.dot.org{background:var(--orgbg);border-color:#f1b08f;color:var(--org)}
+.dot.red{background:var(--redbg);border-color:#e3a39c;color:var(--red)}
+.dot.wait{background:var(--bluebg);border-color:#a9c6e6;color:var(--blue)}
+.dot.miss,.dot.none{background:#fff;border-style:dashed;color:var(--red)}
+.dot.fut{opacity:.55}
+.now{font-size:.95rem;font-weight:500}
+.need{color:var(--red);font-weight:600}
+.out{font-size:.85rem;background:var(--sage);border-radius:10px;padding:.35rem .6rem}
+.acts{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.15rem}
+.acts .btn{min-height:42px;padding:.3rem .75rem;font-size:.92rem}
+.btn.tel{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:600}
+.btn.ok{border-color:var(--ok);color:var(--ok)}.btn.bad{border-color:var(--red);color:var(--red)}.btn.miss{border-color:var(--grey);color:#5f645b}
+.empty{color:var(--mut);padding:1rem;text-align:center}
+.hidden{display:none!important}
+/* หน้าต่างบันทึก */
+.ov{position:fixed;inset:0;background:rgba(20,40,25,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:0}
+.md{background:var(--card);width:100%;max-width:34rem;max-height:92dvh;overflow:auto;border-radius:1.25rem 1.25rem 0 0;padding:1rem 1rem calc(1rem + env(safe-area-inset-bottom))}
+@media (min-width:700px){.ov{align-items:center}.md{border-radius:1.25rem}}
+.md h3{margin:0 0 .25rem;color:var(--green);font-size:1.15rem}
+.md .who{margin:0 0 .75rem;color:var(--mut)}
+.md label.t{display:block;font-weight:500;margin:.6rem 0 .3rem}
+.md input[type=text],.md input[type=tel],.md input[type=date],.md textarea{width:100%;min-height:46px;border:2px solid var(--line);border-radius:12px;padding:.45rem .7rem;background:#fff}
+.md textarea{min-height:4.5rem;resize:vertical}
+.seg{display:flex;flex-wrap:wrap;gap:.4rem}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0;margin:0}
+.seg span{display:inline-flex;align-items:center;min-height:44px;padding:.35rem .9rem;border:2px solid var(--line);border-radius:12px;background:#fff;font-weight:500}
+.seg input:checked+span{background:var(--green);border-color:var(--green);color:#fff}
+.seg input:focus-visible+span{outline:3px solid var(--gold)}
+.seg input:disabled+span{opacity:.4}
+.seg.res .r-ok input:checked+span{background:var(--ok);border-color:var(--ok)}
+.seg.res .r-bad input:checked+span{background:var(--red);border-color:var(--red)}
+.seg.res .r-miss input:checked+span{background:#5f645b;border-color:#5f645b}
+.chk{display:flex;align-items:flex-start;gap:.6rem;padding:.5rem .6rem;border:2px solid var(--line);border-radius:12px;background:#fff;margin:0 0 .4rem}
+.chk input{width:1.4rem;height:1.4rem;flex:none;margin-top:.15rem;accent-color:var(--red)}
+.info{border-radius:12px;padding:.55rem .75rem;margin:.5rem 0 0;font-size:.92rem}
+.info.line{background:var(--okbg);color:var(--ok)}.info.call{background:var(--goldsoft);color:#7a5a12}
+.md .foot{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem;flex-wrap:wrap}
+.md .err{color:var(--red);min-height:1.4em;margin:.5rem 0 0;font-size:.92rem}
+.qk{display:flex;flex-wrap:wrap;gap:.35rem;margin:0 0 .5rem}
+.qk button{min-height:40px;border:1px solid var(--gold);background:var(--goldsoft);border-radius:999px;padding:.25rem .75rem;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:.6rem 1rem;border-radius:12px;z-index:30;max-width:90vw;font-size:.95rem}
+@media (min-width:900px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:520px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi{min-height:6.25rem;padding:.6rem .65rem}}
+@media (max-width:420px){main{padding:.6rem}.sec{padding:.8rem}.items{grid-template-columns:1fr}.kpi .n{font-size:1.75rem}}
+@media print{.top .tools,.acts,.sec-h input,.list-h input{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><h1>ติดตามอาการหลังฉีดยา</h1><p>แผนกจักษุ · สำหรับเจ้าหน้าที่</p></div>
+    <div class="tools" id="tools">
+      <input id="whoIn" type="text" maxlength="40" placeholder="ชื่อผู้บันทึก" aria-label="ชื่อผู้บันทึก (ไม่บังคับ)" style="min-height:44px;width:10.5rem;border:2px solid var(--gold);border-radius:12px;padding:.35rem .6rem;background:#fff;color:var(--ink)">
+      <span id="stamp" style="font-size:.85rem;color:#e8e2c8"></span>
+      <button class="btn" id="refresh" type="button">↻ โหลดใหม่</button>
+      <button class="btn gold" id="regBtn" type="button">＋ ลงทะเบียนฉีดยา</button>
+    </div>
+  </div>
+</header>
+
+
+<main id="app" class="hidden">
+  <section class="sec">
+    <div class="sec-h">
+      <h2>ติดตามวันนี้</h2>
+      <input type="date" id="dateIn" aria-label="เลือกวันที่">
+      <button class="btn" id="todayBtn" type="button">วันนี้</button>
+    </div>
+    <div class="cards" id="todayCards"></div>
+    <p class="note" id="todayNote"></p>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h">
+      <h2>สรุปรอบฉีด รายเดือน</h2>
+      <input type="month" id="monthIn" aria-label="เลือกเดือน">
+    </div>
+    <div class="cards" id="monthCards"></div>
+    <p class="note">นับตามวันที่ฉีดในเดือนที่เลือก · "ผิดปกติ" นับทุกรอบที่เคยมีอาการผิดปกติ รวมรอบที่จำหน่ายแล้ว</p>
+  </section>
+
+  <section class="sec hidden" id="listSec">
+    <div class="list-h">
+      <h2 id="listT"></h2>
+      <input type="search" id="q" placeholder="ค้นหา ชื่อ / HN / เบอร์โทร" aria-label="ค้นหาในรายชื่อ">
+    </div>
+    <div class="items" id="items"></div>
+  </section>
+</main>
+
+<div id="toast" class="hidden" role="status"></div>
+<div id="ov" class="ov hidden"><div class="md" id="md" role="dialog" aria-modal="true"></div></div>
+
+<script>
+// ===== ตั้งค่า =====
+// ช่วงทดลอง: เปิดจากลิงก์ธรรมดาได้ทุกที่ (มือถือ / คอมพิวเตอร์) ไม่มีหน้าเข้าใช้  ภายหลังค่อยเพิ่มล็อกอินผ่าน LIFF
+const API_URL = 'https://script.google.com/macros/s/AKfycbzJyjluEdD6xdL1Z8RFj6m31FkahMdiPPu-_gcjExSUOr2bo3u18EMTYV1aLsiHm4_eGg/exec';
+const REFRESH_MIN = 2; // โหลดข้อมูลใหม่อัตโนมัติทุกกี่นาที (ตอนเปิดหน้าไว้)
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const TH_M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const TH_MF = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+const thDate = ds => { const [y, m, d] = String(ds).split('-').map(Number); return y ? d + ' ' + TH_M[m - 1] + ' ' + (y + 543) : ''; };
+const thMonth = ym => { const [y, m] = String(ym).split('-').map(Number); return y ? TH_MF[m - 1] + ' ' + (y + 543) : ''; };
+const telFmt = t => t.length === 10 ? t.slice(0, 3) + '-' + t.slice(3, 6) + '-' + t.slice(6) : t.length === 9 ? t.slice(0, 2) + '-' + t.slice(2, 5) + '-' + t.slice(5) : t;
+const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
+class Stop extends Error {}
+
+// ชื่อผู้บันทึก (ไม่บังคับ) จำไว้ในเบราว์เซอร์เครื่องนี้  ใช้บันทึกว่าใครโทร / ใครจำหน่าย  ไม่ใส่ = "เจ้าหน้าที่"
+const store = { get: k => { try { return localStorage.getItem(k) || ''; } catch (_) { return ''; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} } };
+let WHO = store.get('fu_who');
+let B = null, DATE = '', YM = '', VIEW = null, busy = false;
+$('whoIn').value = WHO;
+$('whoIn').addEventListener('change', e => { WHO = e.target.value.trim(); store.set('fu_who', WHO); });
+
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.add('hidden'), 3500); }
+
+async function run(fn, ...args) {
+  const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ fn, who: WHO, args }) });
+  const out = await r.json();
+  if (out.ok) return out.data;
+  if (out.code === 'PIN') throw new Error('หน้านี้ถูกปิดใช้ชั่วคราว (FOLLOWUP_PIN_REQUIRED ใน Code.gs)');
+  throw new Error(out.error || 'เกิดข้อผิดพลาด');
+}
+
+/* ---------- โหลดข้อมูล ---------- */
+async function load(quiet) {
+  if (busy) return false;
+  busy = true; $('refresh').disabled = true;
+  try {
+    B = await run('followBoard', DATE, YM);
+    DATE = B.date; YM = B.ym;
+    $('dateIn').value = B.date; $('monthIn').value = B.ym;
+    $('stamp').textContent = 'ข้อมูลเมื่อ ' + B.now + ' น.';
+    $('app').classList.remove('hidden');
+    render();
+    return true;
+  } catch (e) {
+    if (!(e instanceof Stop) && !quiet) toast(e.message);
+    if (!B) { $('app').classList.remove('hidden'); $('todayCards').innerHTML = '<p class="empty">โหลดข้อมูลไม่สำเร็จ: ' + esc(e.message) + ' กด "โหลดใหม่" อีกครั้ง</p>'; }
+    return false;
+  } finally { busy = false; $('refresh').disabled = false; }
+}
+
+/* ---------- คำนวณสถานะ ---------- */
+const LV_CLASS = { 'ปกติ': 'ok', 'ส้ม': 'org', 'แดง': 'red' };
+const LV_TEXT = { 'ปกติ': '🟢 ปกติ', 'ส้ม': '🟠 ผิดปกติ (ส้ม)', 'แดง': '🔴 ผิดปกติ (แดง)' };
+const pastCut = () => B.date < B.today || (B.date === B.today && B.now >= B.cutoff);
+const inMonth = it => it.inj.slice(0, 7) === B.ym;
+const dueDay = it => it.days.find(x => x.on && x.due === B.date) || null;
+const isAbn = lv => lv === 'ส้ม' || lv === 'แดง';
+function stateOf(it) {
+  const x = dueDay(it); if (!x) return null;
+  return {
+    x, answered: !!x.lv, byLine: !!x.lv && x.via === 'LINE', reached: !!x.lv && x.via === 'โทร',
+    called: x.via === 'โทร' || x.miss > 0, need: !x.lv && (!it.line || pastCut()), wait: !x.lv && it.line && !pastCut(),
+  };
+}
+const ST_CLASS = s => s === 'จำหน่าย' ? 'c-ok' : s === 'ผิดปกติ (แดง)' ? 'c-red' : s === 'ผิดปกติ (ส้ม)' ? 'c-org' : s === 'กำลังติดตาม' ? 'c-blue' : 'c-grey';
+// งานติดตาม (รอบ × วัน) ที่ถึงกำหนดแล้วในเดือน
+function tasks(L) {
+  const out = [];
+  L.forEach(it => it.days.forEach(x => { if (x.on && (x.due < B.today || (x.due === B.today && B.now >= B.cutoff) || x.lv)) out.push({ it, x }); }));
+  return out;
+}
+
+/* ---------- การ์ด ---------- */
+function cardsToday() {
+  const T = B.items.map(it => ({ it, s: stateOf(it) })).filter(o => o.s);
+  const f = fn => T.filter(o => fn(o.s, o.it)).map(o => o.it);
+  const line = f((s, it) => it.line), noLine = f((s, it) => !it.line), byLine = f(s => s.byLine), wait = f(s => s.wait);
+  const called = f(s => s.called), reached = f(s => s.reached), need = f(s => s.need);
+  const green = f(s => s.x.lv === 'ปกติ'), org = f(s => s.x.lv === 'ส้ม'), red = f(s => s.x.lv === 'แดง');
+  return [
+    { k: 't-all', l: 'ต้องติดตาม' + (B.date === B.today ? 'วันนี้' : ''), n: T.length, s: 'มี LINE ' + line.length + ' · ไม่มี LINE ' + noLine.length, list: T.map(o => o.it) },
+    { k: 't-line', l: 'ตอบทาง LINE แล้ว', n: byLine.length, unit: '/ ' + line.length, s: pct(byLine.length, line.length) + ' · ยังไม่ตอบ ' + f((s, it) => it.line && !s.answered).length, list: line, a: 'var(--blue)' },
+    { k: 't-noline', l: 'ไม่มี LINE (โทรติดตาม)', n: noLine.length, s: 'ต้องโทรทุกคน', list: noLine, a: '#7a5a12' },
+    { k: 't-called', l: 'โทรแล้ว', n: called.length, s: 'รวมโทรไม่ติด', list: called, a: '#5f645b' },
+    { k: 't-reached', l: 'โทรติดต่อได้', n: reached.length, unit: '/ ' + called.length, s: pct(reached.length, called.length) + ' ของที่โทร', list: reached, a: 'var(--ok)' },
+    { k: 't-need', l: 'เหลือต้องโทรตาม', n: need.length, s: pastCut() ? 'รวมคนมี LINE ที่ยังไม่ตอบ' : 'คนมี LINE ที่ยังไม่ตอบ จะเพิ่มหลัง ' + B.cutoff + ' น.', list: need, a: 'var(--red)' },
+    { k: 't-green', l: 'ปกติ (เขียว)', n: green.length, s: pct(green.length, T.length) + ' ของที่ต้องติดตาม', list: green, a: 'var(--ok)' },
+    { k: 't-abn', l: 'ผิดปกติ', n: org.length + red.length, s: 'ส้ม ' + org.length + ' · แดง ' + red.length, list: red.concat(org), a: 'var(--org)' },
+  ];
+}
+function cardsMonth() {
+  const M = B.items.filter(inMonth);
+  const by = st => M.filter(it => it.status === st);
+  const dis = by('จำหน่าย'), abn = M.filter(it => isAbn(it.max));
+  const lineT = tasks(M.filter(it => it.line)), lineAns = lineT.filter(t => t.x.lv && t.x.via === 'LINE');
+  const callT = tasks(M).filter(t => t.x.via === 'โทร' || t.x.miss > 0), callOk = callT.filter(t => t.x.lv);
+  const uniq = L => L.filter((it, i) => L.indexOf(it) === i);
+  return [
+    { k: 'm-all', l: 'รอบฉีดทั้งหมด', n: M.length, s: 'ไม่มี LINE ' + M.filter(it => !it.line).length + ' รอบ', list: M },
+    { k: 'm-following', l: 'กำลังติดตาม', n: by('กำลังติดตาม').length, s: 'อยู่ในวันที่ 1–3', list: by('กำลังติดตาม'), a: 'var(--blue)' },
+    { k: 'm-dis', l: 'จำหน่ายแล้ว', n: dis.length, unit: '/ ' + M.length, s: pct(dis.length, M.length) + ' · ปกติครบ ' + dis.filter(it => !isAbn(it.max)).length + ' · หลังผิดปกติ ' + dis.filter(it => isAbn(it.max)).length, list: dis, a: 'var(--ok)' },
+    { k: 'm-abn', l: 'ผิดปกติ', n: abn.length, s: 'ส้ม ' + abn.filter(it => it.max === 'ส้ม').length + ' · แดง ' + abn.filter(it => it.max === 'แดง').length + ' · ค้างดูแล ' + abn.filter(it => it.status !== 'จำหน่าย').length, list: abn, a: 'var(--red)' },
+    { k: 'm-inc', l: 'ติดตามไม่ครบ', n: by('ติดตามไม่ครบ').length, s: 'ครบ 3 วันแล้ว ขาดบางวัน', list: by('ติดตามไม่ครบ'), a: '#5f645b' },
+    { k: 'm-line', l: 'อัตราตอบทาง LINE', n: pct(lineAns.length, lineT.length), s: lineAns.length + ' จาก ' + lineT.length + ' ครั้งที่ถึงกำหนด', list: uniq(lineT.map(t => t.it)), a: 'var(--blue)' },
+    { k: 'm-call', l: 'อัตราโทรติดต่อได้', n: pct(callOk.length, callT.length), s: callOk.length + ' จาก ' + callT.length + ' ครั้งที่โทร', list: uniq(callT.map(t => t.it)), a: '#7a5a12' },
+  ];
+}
+let CARDS = {};
+function renderCards(el, arr, sec) {
+  el.innerHTML = arr.map(c => '<button type="button" class="kpi" data-k="' + c.k + '" aria-pressed="' + (VIEW && VIEW.k === c.k) + '"' + (c.a ? ' style="--a:' + c.a + '"' : '') + '>'
+    + '<span class="l">' + esc(c.l) + '</span><span class="n">' + esc(c.n) + (c.unit ? ' <small>' + esc(c.unit) + '</small>' : '') + '</span>'
+    + '<span class="s">' + esc(c.s) + '</span></button>').join('');
+  arr.forEach(c => { CARDS[c.k] = Object.assign(c, { sec }); });
+}
+function render() {
+  CARDS = {};
+  renderCards($('todayCards'), cardsToday(), 'today');
+  renderCards($('monthCards'), cardsMonth(), 'month');
+  $('todayNote').textContent = (B.date === B.today ? 'วันนี้ ' : 'วันที่ ') + thDate(B.date) + ' · คนมี LINE จะได้การ์ดถามอาการตอน 09:00 น. ถ้ายังไม่ตอบถึง ' + B.cutoff + ' น. จะขึ้นใน "เหลือต้องโทรตาม"';
+  if (VIEW && CARDS[VIEW.k]) showList(VIEW.k, true); else { VIEW = null; $('listSec').classList.add('hidden'); }
+}
+
+/* ---------- รายชื่อ ---------- */
+function sortKey(it, sec) {
+  const s = sec === 'today' ? stateOf(it) : null;
+  const lv = s ? s.x.lv : it.max;
+  return [s && s.need ? 0 : 1, lv === 'แดง' ? 0 : lv === 'ส้ม' ? 1 : 2, it.name];
+}
+function showList(k, keepScroll) {
+  const c = CARDS[k]; if (!c) return;
+  VIEW = { k };
+  document.querySelectorAll('.kpi').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k)));
+  $('listT').textContent = c.l + ' · ' + (c.sec === 'today' ? thDate(B.date) : thMonth(B.ym)) + ' (' + c.list.length + ')';
+  const q = $('q').value.trim().toLowerCase(), qd = q.replace(/\D/g, '');
+  const L = c.list.filter(it => !q || it.name.toLowerCase().includes(q) || it.hn.toLowerCase().includes(q) || (qd.length >= 3 && it.tel.includes(qd)))
+    .slice().sort((a, b) => { const x = sortKey(a, c.sec), y = sortKey(b, c.sec); return x[0] - y[0] || x[1] - y[1] || x[2].localeCompare(y[2], 'th'); });
+  $('items').innerHTML = L.length ? L.map(it => itemHtml(it, c.sec)).join('') : '<p class="empty">ไม่มีรายชื่อ</p>';
+  $('listSec').classList.remove('hidden');
+  if (!keepScroll) $('listSec').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function dotHtml(x) {
+  if (!x.on) return '';
+  let cls = 'fut', t = 'วันที่ ' + x.d;
+  if (x.lv) { cls = LV_CLASS[x.lv]; t += (x.via === 'โทร' ? ' โทร: ' : ' LINE: ') + x.lv; }
+  else if (x.miss) { cls = 'miss'; t += ' โทรไม่ติด ×' + x.miss; }
+  else if (x.due > B.today) { cls = 'fut'; t += ' · ' + thDate(x.due).replace(/ \d+$/, ''); }
+  else if (x.sent) { cls = 'wait'; t += ' รอตอบ LINE'; }
+  else { cls = 'none'; t += ' ยังไม่มีผล'; }
+  return '<span class="dot ' + cls + '" title="' + esc(x.raw) + '">' + esc(t) + '</span>';
+}
+function nowText(it, s) {
+  const x = s.x;
+  if (x.lv) return (x.via === 'โทร' ? 'โทรแล้ว: ' : 'ตอบทาง LINE: ') + LV_TEXT[x.lv];
+  if (x.miss) return '<span class="need">โทรไม่ติด ' + x.miss + ' ครั้ง ต้องโทรตาม</span>';
+  if (!it.line) return '<span class="need">ไม่มี LINE ต้องโทรติดตาม</span>';
+  if (s.need) return '<span class="need">ไม่ตอบ LINE ต้องโทรตาม</span>';
+  return x.sent ? 'ส่ง LINE แล้ว รอตอบ' : 'รอส่ง LINE ' + '09:00 น.';
+}
+function itemHtml(it, sec) {
+  const s = sec === 'today' ? stateOf(it) : null;
+  const lv = s ? s.x.lv : it.max;
+  const color = lv === 'แดง' ? 'var(--red)' : lv === 'ส้ม' ? 'var(--org)' : lv === 'ปกติ' ? 'var(--ok)' : s && s.need ? 'var(--red)' : 'var(--line)';
+  const recDays = it.days.filter(x => x.on && x.due <= B.today);
+  const open = it.status !== 'จำหน่าย';
+  let h = '<article class="item" style="--c:' + color + '">'
+    + '<div class="ih"><span class="chip ' + ST_CLASS(it.status) + '">' + esc(it.status) + '</span><span class="nm">' + esc(it.name || '-') + '</span><span class="hn">HN ' + esc(it.hn) + '</span></div>'
+    + '<div class="meta">ฉีด ' + esc(thDate(it.inj)) + (it.eye ? ' · ตา' + esc(it.eye) : '') + ' · ' + (it.line ? 'มี LINE' + (it.lineName ? ' (' + esc(it.lineName) + ')' : '') : 'ไม่มี LINE (โทรติดตาม)') + '</div>'
+    + '<div class="dots">' + it.days.map(dotHtml).join('') + '</div>';
+  if (s) h += '<div class="now">วันที่ ' + s.x.d + ': ' + nowText(it, s) + '</div>';
+  if (it.outcome) h += '<div class="out">จำหน่าย: ' + esc(it.outcome) + (it.disAt ? ' · ' + esc(thDate(it.disAt)) : '') + (it.disBy ? ' โดย ' + esc(it.disBy) : '') + '</div>';
+  h += '<div class="acts">';
+  h += it.tel ? '<a class="btn tel" href="tel:' + esc(it.tel) + '">📞 ' + esc(telFmt(it.tel)) + '</a>' : '<span class="btn" aria-disabled="true" style="opacity:.5">ไม่มีเบอร์โทร</span>';
+  if (it.chat) h += '<a class="btn" href="' + esc(it.chat) + '" target="_blank" rel="noopener">💬 แชต LINE</a>';
+  if (recDays.length) {
+    const d = s ? s.x.d : '';
+    if (s && !s.x.lv) h += '<button class="btn ok" data-act="rec" data-res="ปกติ" data-row="' + it.row + '" data-day="' + d + '">✓ ปกติ</button>'
+      + '<button class="btn bad" data-act="rec" data-res="ผิดปกติ" data-row="' + it.row + '" data-day="' + d + '">⚠ ผิดปกติ</button>'
+      + '<button class="btn miss" data-act="rec" data-res="ไม่ติด" data-row="' + it.row + '" data-day="' + d + '">✕ โทรไม่ติด</button>';
+    else h += '<button class="btn" data-act="rec" data-row="' + it.row + '" data-day="' + d + '">บันทึกผลโทร</button>';
+  }
+  h += open ? '<button class="btn" data-act="dis" data-row="' + it.row + '">จำหน่าย</button>'
+    : '<button class="btn" data-act="undo" data-row="' + it.row + '">ยกเลิกจำหน่าย</button>';
+  return h + '</div></article>';
+}
+const itemByRow = row => B.items.find(it => it.row === Number(row));
+
+/* ---------- หน้าต่าง ---------- */
+function openMd(html) { $('md').innerHTML = html; $('ov').classList.remove('hidden'); const f = $('md').querySelector('input,textarea,button'); if (f) f.focus(); }
+function closeMd() { $('ov').classList.add('hidden'); $('md').innerHTML = ''; }
+$('ov').addEventListener('click', e => { if (e.target === $('ov')) closeMd(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('ov').classList.contains('hidden')) closeMd(); });
+const mdErr = t => { const el = $('md').querySelector('.err'); if (el) el.textContent = t || ''; };
+async function mdSave(btn, fn) {
+  btn.disabled = true; mdErr('');
+  try { const msg = await fn(); closeMd(); if (msg) toast(msg); await load(true); }
+  catch (e) { if (!(e instanceof Stop)) mdErr(e.message); btn.disabled = false; }
+}
+
+// บันทึกผลโทร
+function recModal(it, day, res) {
+  const days = it.days.filter(x => x.on && x.due <= B.today);
+  const pick = Number(day) || (days.find(x => !x.lv) || days[days.length - 1] || {}).d;
+  openMd('<h3>บันทึกผลการโทรติดตาม</h3><p class="who">' + esc(it.name) + ' · HN ' + esc(it.hn) + ' · ฉีด ' + esc(thDate(it.inj)) + '</p>'
+    + (it.tel ? '<a class="btn tel" href="tel:' + esc(it.tel) + '">📞 โทร ' + esc(telFmt(it.tel)) + '</a>' : '<p class="err">ไม่มีเบอร์โทรในระบบ</p>')
+    + '<label class="t">วันที่ติดตาม</label><div class="seg" id="rDay">' + days.map(x => '<label><input type="radio" name="rd" value="' + x.d + '"' + (x.d === pick ? ' checked' : '') + '><span>วันที่ ' + x.d + (x.lv ? ' (' + x.lv + ')' : '') + '</span></label>').join('') + '</div>'
+    + '<label class="t">ผลการโทร</label><div class="seg res" id="rRes">'
+    + [['ปกติ', '🟢 ปกติ', 'r-ok'], ['ผิดปกติ', '⚠️ ผิดปกติ', 'r-bad'], ['ไม่ติด', '✕ โทรไม่ติด', 'r-miss']].map(r => '<label class="' + r[2] + '"><input type="radio" name="rr" value="' + r[0] + '"' + (r[0] === res ? ' checked' : '') + '><span>' + r[1] + '</span></label>').join('') + '</div>'
+    + '<div id="rSym" class="' + (res === 'ผิดปกติ' ? '' : 'hidden') + '"><label class="t">อาการที่ผู้ป่วยแจ้ง (เลือกได้หลายข้อ)</label>'
+    + B.syms.map(x => '<label class="chk"><input type="checkbox" value="' + esc(x.id) + '"><span>' + esc(x.label) + (x.level === 'red' ? ' <span class="chip c-red">แดง</span>' : ' <span class="chip c-org">ส้ม</span>') + '</span></label>').join('')
+    + '<label class="t" for="rOther">อาการอื่นๆ <span class="meta">(พิมพ์เอง = เคสส้ม)</span></label><textarea id="rOther" maxlength="200"></textarea>'
+    + '<p class="meta">เคสส้มและแดงจะแจ้งเข้ากลุ่มเจ้าหน้าที่อัตโนมัติ</p></div>'
+    + '<p class="err" role="alert"></p><div class="foot"><button type="button" class="btn" id="rCancel">ยกเลิก</button><button type="button" class="btn pri" id="rSave">บันทึก</button></div>');
+  $('rRes').addEventListener('change', () => $('rSym').classList.toggle('hidden', ($('md').querySelector('input[name=rr]:checked') || {}).value !== 'ผิดปกติ'));
+  $('rCancel').onclick = closeMd;
+  $('rSave').onclick = () => {
+    const d = ($('md').querySelector('input[name=rd]:checked') || {}).value, r = ($('md').querySelector('input[name=rr]:checked') || {}).value;
+    if (!d) return mdErr('กรุณาเลือกวันที่ติดตาม');
+    if (!r) return mdErr('กรุณาเลือกผลการโทร');
+    const ids = [...$('md').querySelectorAll('#rSym input[type=checkbox]:checked')].map(i => i.value), other = $('rOther').value.trim();
+    if (r === 'ผิดปกติ' && !ids.length && !other) return mdErr('กรุณาเลือกอาการอย่างน้อย 1 ข้อ');
+    mdSave($('rSave'), async () => {
+      const o = await run('saveCall', it.row, it.hn, Number(d), r, r === 'ผิดปกติ' ? ids : [], r === 'ผิดปกติ' ? other : '');
+      return r === 'ไม่ติด' ? 'บันทึกโทรไม่ติด (ครั้งที่ ' + o.miss + ')' : o.level === 'ปกติ' ? 'บันทึกผล ปกติ แล้ว'
+        : 'บันทึกเคส' + o.level + ' แล้ว' + (o.alerted ? ' และแจ้งกลุ่มเจ้าหน้าที่แล้ว' : ' (ยังแจ้งกลุ่มไม่ได้)');
+    });
+  };
+}
+// จำหน่าย
+function disModal(it) {
+  const qk = ['ติดตามครบ อาการปกติ', 'มาพบแพทย์แล้ว อาการดีขึ้น', 'นัดพบแพทย์ / ส่งต่อ', 'ติดต่อผู้ป่วยไม่ได้'];
+  openMd('<h3>จำหน่ายจากการติดตาม</h3><p class="who">' + esc(it.name) + ' · HN ' + esc(it.hn) + ' · ' + esc(it.status) + '</p>'
+    + '<label class="t" for="dOut">ผลการดูแล / เหตุผลที่จำหน่าย</label><div class="qk">' + qk.map(t => '<button type="button">' + esc(t) + '</button>').join('') + '</div>'
+    + '<textarea id="dOut" maxlength="200"></textarea>'
+    + '<p class="err" role="alert"></p><div class="foot"><button type="button" class="btn" id="dCancel">ยกเลิก</button><button type="button" class="btn pri" id="dSave">จำหน่าย</button></div>');
+  $('md').querySelectorAll('.qk button').forEach(b => b.onclick = () => { $('dOut').value = b.textContent; });
+  $('dCancel').onclick = closeMd;
+  $('dSave').onclick = () => {
+    const t = $('dOut').value.trim();
+    if (!t) return mdErr('กรุณาบันทึกผลการดูแล หรือแตะเลือกข้อความด้านบน');
+    mdSave($('dSave'), async () => { await run('discharge', it.row, it.hn, t, false); return 'จำหน่ายแล้ว'; });
+  };
+}
+// ลงทะเบียนฉีดยา (เจ้าหน้าที่ลงให้)
+function regModal() {
+  const today = B.today, mn = (() => { const [y, m, d] = today.split('-').map(Number); const t = new Date(Date.UTC(y, m - 1, d - 7)); return t.toISOString().slice(0, 10); })();
+  openMd('<h3>ลงทะเบียนฉีดยา (เจ้าหน้าที่ลงให้)</h3><p class="who">ใช้กับผู้ป่วยไม่มี LINE หรือผู้ป่วยที่ลืมลงทะเบียนรอบนี้</p>'
+    + '<label class="t" for="gHn">เลข HN</label><input type="text" id="gHn" autocomplete="off" autocapitalize="characters">'
+    + '<div id="gInfo"></div>'
+    + '<label class="t" for="gName">ชื่อ-สกุล</label><input type="text" id="gName">'
+    + '<label class="t" for="gTel">เบอร์โทรที่ติดต่อได้</label><input type="tel" id="gTel">'
+    + '<label class="t" for="gDate">วันที่ฉีดยา</label><input type="date" id="gDate" value="' + today + '" min="' + mn + '" max="' + today + '">'
+    + '<label class="t">ตาที่ฉีด</label><div class="seg">' + ['ขวา', 'ซ้าย', 'สองข้าง'].map(e => '<label><input type="radio" name="ge" value="' + e + '"><span>' + (e === 'สองข้าง' ? 'ทั้งสองข้าง' : 'ตา' + e) + '</span></label>').join('') + '</div>'
+    + '<div id="gLineOpt" class="hidden"><label class="chk" style="margin-top:.6rem"><input type="checkbox" id="gPhone"><span>ติดตามทางโทรศัพท์แทน LINE</span></label></div>'
+    + '<div id="gConsent" class="hidden"><label class="t">ผู้ป่วยให้ความยินยอมโดย</label><div class="seg"><label><input type="radio" name="gc" value="วาจา"><span>วาจา</span></label><label><input type="radio" name="gc" value="เอกสาร"><span>ลงนามในเอกสาร</span></label></div>'
+    + '<label class="chk" style="margin-top:.5rem"><input type="checkbox" id="gExplained"><span>อธิบายหนังสือแจ้งการประมวลผลข้อมูลส่วนบุคคล (PDPA) ให้ผู้ป่วยหรือญาติฟังแล้ว</span></label></div>'
+    + '<p class="err" role="alert"></p><div class="foot"><button type="button" class="btn" id="gCancel">ยกเลิก</button><button type="button" class="btn pri" id="gSave">ลงทะเบียน</button></div>');
+  let info = null;
+  const look = async () => {
+    const hn = $('gHn').value.trim(); info = null;
+    $('gInfo').innerHTML = ''; $('gLineOpt').classList.add('hidden'); $('gConsent').classList.add('hidden');
+    if (!/^[0-9A-Za-z\/\-]{3,15}$/.test(hn)) return;
+    try {
+      info = await run('lookupHn', hn);
+      if (info.reg) {
+        if (!$('gName').value) $('gName').value = info.name || '';
+        if (!$('gTel').value) $('gTel').value = info.tel || '';
+        $('gInfo').innerHTML = '<p class="info line">ผู้ป่วยมี LINE แล้ว ระบบจะส่งการ์ดถามอาการทาง LINE ตามปกติ</p>';
+        $('gLineOpt').classList.remove('hidden');
+      } else {
+        if (!$('gName').value && info.manName) $('gName').value = info.manName;
+        $('gInfo').innerHTML = '<p class="info call">ยังไม่ลงทะเบียน LINE: เจ้าหน้าที่จะโทรติดตามวันที่ 1–3</p>';
+        $('gConsent').classList.remove('hidden');
+      }
+    } catch (e) { if (!(e instanceof Stop)) mdErr(e.message); }
+  };
+  $('gHn').addEventListener('change', look);
+  $('gCancel').onclick = closeMd;
+  $('gSave').onclick = async () => {
+    if (!info || info.hn !== $('gHn').value.trim()) await look();
+    if (!info) return mdErr('HN ไม่ถูกต้อง');
+    const x = { hn: info.hn, name: $('gName').value.trim(), tel: $('gTel').value.trim(), date: $('gDate').value,
+      eye: ($('md').querySelector('input[name=ge]:checked') || {}).value || '', phone: info.reg && $('gPhone').checked,
+      consent: ($('md').querySelector('input[name=gc]:checked') || {}).value || '' };
+    if (x.name.length < 3) return mdErr('กรุณากรอกชื่อ-สกุล');
+    if (!x.date) return mdErr('กรุณาเลือกวันที่ฉีดยา');
+    if ((!info.reg || x.phone) && x.tel.replace(/\D/g, '').length < 9) return mdErr('กรุณากรอกเบอร์โทรที่ติดต่อได้');
+    if (!info.reg && !x.consent) return mdErr('กรุณาเลือกวิธีที่ผู้ป่วยให้ความยินยอม');
+    if (!info.reg && !$('gExplained').checked) return mdErr('กรุณาอธิบายหนังสือแจ้ง PDPA ให้ผู้ป่วยฟัง แล้วติ๊กยืนยัน');
+    mdSave($('gSave'), async () => { const o = await run('regRound', x); return o.line ? 'ลงทะเบียนแล้ว ระบบจะถามอาการทาง LINE' : 'ลงทะเบียนแล้ว อยู่ในรายชื่อโทรติดตาม'; });
+  };
+}
+
+/* ---------- ปุ่มต่างๆ ---------- */
+document.addEventListener('click', e => {
+  const k = e.target.closest('.kpi');
+  if (k) { if (VIEW && VIEW.k === k.dataset.k) { VIEW = null; $('listSec').classList.add('hidden'); k.setAttribute('aria-pressed', 'false'); } else showList(k.dataset.k); return; }
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const it = itemByRow(b.dataset.row); if (!it) return;
+  if (b.dataset.act === 'rec') recModal(it, b.dataset.day, b.dataset.res);
+  if (b.dataset.act === 'dis') disModal(it);
+  if (b.dataset.act === 'undo') {
+    if (!confirm('ยกเลิกการจำหน่ายของ ' + it.name + ' ?')) return;
+    run('discharge', it.row, it.hn, '', true).then(() => { toast('ยกเลิกจำหน่ายแล้ว'); load(true); }).catch(er => { if (!(er instanceof Stop)) toast(er.message); });
+  }
+});
+$('q').addEventListener('input', () => VIEW && showList(VIEW.k, true));
+$('refresh').addEventListener('click', () => load());
+$('regBtn').addEventListener('click', () => B && regModal());
+$('todayBtn').addEventListener('click', () => { DATE = ''; load(); });
+$('dateIn').addEventListener('change', e => { if (e.target.value) { DATE = e.target.value; load(); } });
+$('monthIn').addEventListener('change', e => { if (e.target.value) { YM = e.target.value; load(); } });
+// โหลดใหม่อัตโนมัติ (ไม่รบกวนตอนเปิดหน้าต่างบันทึกอยู่)
+setInterval(() => { if (B && document.visibilityState === 'visible' && $('ov').classList.contains('hidden')) load(true); }, REFRESH_MIN * 60000);
+
+/* ---------- เริ่มต้น ---------- */
+load();
+</script>
+</body>
+</html>
